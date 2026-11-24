@@ -6,7 +6,7 @@ UCSD data science capstone studying speculative decoding for RL rollouts.
 As an RL policy changes during training, a fixed draft model may become stale
 and its acceptance rate may fall. The first milestone is to run speculative
 decoding with vLLM on GSM8K and compare speed, acceptance, and accuracy with a
-baseline. RL training comes later.
+baseline, then benchmark saved GRPO policy checkpoints with a fixed draft.
 
 - Initial benchmark target: `Qwen/Qwen2.5-1.5B-Instruct`.
 - Validated acceleration target: `Qwen/Qwen2.5-3B-Instruct`.
@@ -18,7 +18,7 @@ baseline. RL training comes later.
 and speculative generation, timing, acceptance metric extraction, result
 saving, plotting, and a greedy output comparison command are implemented.
 Accuracy evaluation supports both baseline and speculative configs.
-All 75 CPU tests and a real RTX 5070 vLLM smoke test pass. The GPU greedy
+All 107 CPU tests and a real RTX 5070 vLLM smoke test pass. The GPU greedy
 comparison passes with 0/3 differences in two consecutive batch-invariant runs.
 The matched 20-prompt greedy and sampled GPU preflights passed. Clean full
 200-prompt greedy generation and evaluation runs completed with 0/200
@@ -26,16 +26,18 @@ exact-string differences and 71.5% accuracy in both modes. Plots were generated
 from real results. All four modes now have matched 200-prompt generation and
 evaluation results, including sampling at temperature 1.0 and top_p 1.0.
 A larger 3B target achieved 1.30x sampled throughput in a 20-question preflight
-and 1.24x in the completed 200-question confirmation. All experiments so far
-use fixed model weights; no RL training has run.
+and 1.24x in the completed 200-question confirmation.
 The matched 3B greedy comparison also completed: 1.59x throughput, 0/200
 differing strings, and 83.5% accuracy in both modes.
 The main sampled profile now uses optimized execution and probabilistic draft
 proposals. The original five-token 200-question comparison measured 81.60 vs
 101.34 tokens/sec (1.24x). A controlled draft-length sweep then selected two
 tokens and confirmed 118.87 tokens/sec on 200 questions (1.46x baseline).
-All 83 CPU tests passed on the merged `main` branch. The earlier full results
-used batch invariance and greedy proposals.
+The earlier full results used batch invariance and greedy proposals.
+A new 200-question concurrency sweep completed all 15 cases: two-token sampled
+speedup fell from 1.465x at concurrency 1 to 1.111x at 32 while acceptance stayed
+near 80%. The 3B BF16 LoRA GRPO five-step smoke passed; the fresh 100-step run
+is now underway, with checkpoint 25 saved. RL checkpoint evaluation follows.
 
 The compact [benchmark summary](benchmarks/rtx5070-gsm8k/summary.json),
 [draft-length sweep plot](benchmarks/rtx5070-gsm8k/draft-length-sweep-20.png),

@@ -168,3 +168,10 @@ about 22 minutes for 100 optimizer steps before answer/save variation. Codex
 reported this estimate before starting the fresh full run. The smoke adapters
 are kept separately; no smoke update initializes the full experiment.
 
+The trained smoke adapter also passed a full-size CPU merge: all 434 model
+tensors saved without LoRA wrappers, and sampled attention/MLP tensors changed
+in BF16 relative to the original base. At full-run checkpoint 25, the trained
+adapter hash changed while the frozen reference adapter still matched step
+zero exactly. Optimizer and trainer states were present. The final export
+also checks frozen-reference hashes and plots the trainer's rollout KL metric.
+

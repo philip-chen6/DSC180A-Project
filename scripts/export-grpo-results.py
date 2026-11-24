@@ -28,6 +28,25 @@ def check_sources(directory):
     return provenance
 
 
+def plot_policy_drift(metrics, destination):
+    import matplotlib
+    matplotlib.use("Agg", force=True)
+    import matplotlib.pyplot as plt
+    fig, axis = plt.subplots(figsize=(9, 4.5))
+    steps = [entry["step"] for entry in metrics]
+    values = [entry["kl"] for entry in metrics]
+    axis.plot(steps, values, alpha=0.3, label="Per-step estimate")
+    axis.plot(steps, [statistics.mean(values[max(0, i - 9):i + 1]) for i in range(len(values))],
+              label="10-step moving mean")
+    axis.set(xlabel="GRPO optimizer step", ylabel="TRL rollout KL estimate",
+             title="Training policy drift relative to its frozen reference")
+    axis.grid(alpha=0.2)
+    axis.legend()
+    fig.tight_layout()
+    fig.savefig(destination, dpi=160)
+    plt.close(fig)
+
+
 def main():
     config = read_json(ROOT / "config/grpo.json")
     evaluation = read_json(ROOT / "config/staleness.json")
@@ -49,10 +68,12 @@ def main():
     assert not {entry["question"] for entry in train} & {entry["question"] for entry in test}
     expected = [(entry["question"], entry["answer"]) for entry in test]
     assert staleness["questions_sha256"] == fingerprint(expected)
-    adapter_hashes, archive_hashes, runs, audited_rows = {}, {}, {}, []
+    adapter_hashes, reference_hashes, archive_hashes, runs, audited_rows = {}, {}, {}, {}, []
     for step in evaluation["steps"]:
         adapter = ROOT / config["output_dir"] / f"checkpoint-{step}"
         adapter_hashes[str(step)] = file_hash(adapter / "adapter_model.safetensors")
+        reference_hashes[str(step)] = file_hash(adapter / "ref/adapter_model.safetensors")
+        assert reference_hashes[str(step)] == adapter_hashes["0"]
         if step:
             assert read_json(adapter / "trainer_state.json")["global_step"] == step
             assert (adapter / "optimizer.pt").exists()
@@ -92,7 +113,8 @@ def main():
               for start in (1, 26, 51, 76)]
     exported = {"training": training, "evaluation": staleness, "runs": runs,
                 "reward_by_step": reward_points, "reward_blocks": blocks,
-                "adapter_sha256": adapter_hashes, "source_archive_sha256": archive_hashes,
+                "adapter_sha256": adapter_hashes, "frozen_reference_adapter_sha256": reference_hashes,
+                "source_archive_sha256": archive_hashes,
                 "provenance": provenance, "training_test_question_overlap": 0,
                 "limitations": [
                     "One training seed and 100 optimizer steps; four rollouts for one question per step.",
@@ -106,6 +128,7 @@ def main():
     write_json(destination / "summary.json", exported)
     shutil.copyfile(training_dir / "reward.png", destination / "reward.png")
     shutil.copyfile(evaluation_dir / "comparison.png", destination / "comparison.png")
+    plot_policy_drift(reward_points, destination / "policy-drift.png")
     print(json.dumps({"destination": str(destination), "rows": audited_rows, "reward_blocks": blocks}, indent=2))
 
 
