@@ -1,0 +1,571 @@
+{
+  "n_prompts": 200,
+  "batch_sizes": [
+    1,
+    4,
+    8,
+    16,
+    32
+  ],
+  "draft_lengths": [
+    2,
+    5
+  ],
+  "questions_sha256": "91638552e15bc1c74c158058e2fc555c2d38a9413f3176bb4e1fc798c215831a",
+  "runs": {
+    "baseline_bs1": {
+      "status": "complete",
+      "stats": {
+        "config": "baseline_bs1",
+        "n_prompts": 200,
+        "tokens_per_sec": 85.1428418779125,
+        "mean_latency_s": 2.464740374779996,
+        "mean_output_len": 209.855,
+        "mean_acceptance_length": null,
+        "acceptance_rate": null,
+        "accuracy": 0.785,
+        "batch_size": 1,
+        "warmup_requests": 1,
+        "wall_time_s": 492.9480749559992,
+        "generated_tokens": 41971,
+        "latency_kind": "mean_single_request_wall_time",
+        "mean_request_latency_s": null
+      }
+    },
+    "specdec_g2_bs1": {
+      "status": "complete",
+      "stats": {
+        "config": "specdec_g2_bs1",
+        "n_prompts": 200,
+        "tokens_per_sec": 124.7634840729887,
+        "mean_latency_s": 1.7026215769650026,
+        "mean_output_len": 212.425,
+        "mean_acceptance_length": 2.602739726027397,
+        "acceptance_rate": 0.8013698630136986,
+        "accuracy": 0.8,
+        "batch_size": 1,
+        "warmup_requests": 1,
+        "wall_time_s": 340.5243153930005,
+        "generated_tokens": 42485,
+        "latency_kind": "mean_single_request_wall_time",
+        "mean_request_latency_s": null
+      }
+    },
+    "specdec_g5_bs1": {
+      "status": "complete",
+      "stats": {
+        "config": "specdec_g5_bs1",
+        "n_prompts": 200,
+        "tokens_per_sec": 101.1246070134347,
+        "mean_latency_s": 2.0553355522300047,
+        "mean_output_len": 207.845,
+        "mean_acceptance_length": 4.242461412654604,
+        "acceptance_rate": 0.648492282530921,
+        "accuracy": 0.77,
+        "batch_size": 1,
+        "warmup_requests": 1,
+        "wall_time_s": 411.0671104460009,
+        "generated_tokens": 41569,
+        "latency_kind": "mean_single_request_wall_time",
+        "mean_request_latency_s": null
+      }
+    },
+    "baseline_bs4": {
+      "status": "complete",
+      "stats": {
+        "config": "baseline_bs4",
+        "n_prompts": 200,
+        "tokens_per_sec": 309.5664956717808,
+        "mean_latency_s": 0.6622648215049992,
+        "mean_output_len": 205.015,
+        "mean_acceptance_length": null,
+        "acceptance_rate": null,
+        "accuracy": 0.805,
+        "batch_size": 4,
+        "warmup_requests": 4,
+        "wall_time_s": 132.45296430099984,
+        "generated_tokens": 41003,
+        "latency_kind": "amortized_batch_wall_time_per_prompt",
+        "mean_request_latency_s": null
+      }
+    },
+    "specdec_g2_bs4": {
+      "status": "complete",
+      "stats": {
+        "config": "specdec_g2_bs4",
+        "n_prompts": 200,
+        "tokens_per_sec": 452.44451643425555,
+        "mean_latency_s": 0.46942772491500023,
+        "mean_output_len": 212.39,
+        "mean_acceptance_length": 2.603195084485407,
+        "acceptance_rate": 0.8015975422427035,
+        "accuracy": 0.79,
+        "batch_size": 4,
+        "warmup_requests": 4,
+        "wall_time_s": 93.88554498300005,
+        "generated_tokens": 42478,
+        "latency_kind": "amortized_batch_wall_time_per_prompt",
+        "mean_request_latency_s": null
+      }
+    },
+    "specdec_g5_bs4": {
+      "status": "complete",
+      "stats": {
+        "config": "specdec_g5_bs4",
+        "n_prompts": 200,
+        "tokens_per_sec": 346.2744821066422,
+        "mean_latency_s": 0.5996543514749999,
+        "mean_output_len": 207.645,
+        "mean_acceptance_length": 4.224656138563423,
+        "acceptance_rate": 0.6449312277126846,
+        "accuracy": 0.795,
+        "batch_size": 4,
+        "warmup_requests": 4,
+        "wall_time_s": 119.93087029499998,
+        "generated_tokens": 41529,
+        "latency_kind": "amortized_batch_wall_time_per_prompt",
+        "mean_request_latency_s": null
+      }
+    },
+    "baseline_bs8": {
+      "status": "complete",
+      "stats": {
+        "config": "baseline_bs8",
+        "n_prompts": 200,
+        "tokens_per_sec": 607.3410683765617,
+        "mean_latency_s": 0.3403853464950009,
+        "mean_output_len": 206.73,
+        "mean_acceptance_length": null,
+        "acceptance_rate": null,
+        "accuracy": 0.795,
+        "batch_size": 8,
+        "warmup_requests": 8,
+        "wall_time_s": 68.07706929900019,
+        "generated_tokens": 41346,
+        "latency_kind": "amortized_batch_wall_time_per_prompt",
+        "mean_request_latency_s": null
+      }
+    },
+    "specdec_g2_bs8": {
+      "status": "complete",
+      "stats": {
+        "config": "specdec_g2_bs8",
+        "n_prompts": 200,
+        "tokens_per_sec": 810.184850392989,
+        "mean_latency_s": 0.2652851381950006,
+        "mean_output_len": 214.93,
+        "mean_acceptance_length": 2.5920551423907128,
+        "acceptance_rate": 0.7960275711953564,
+        "accuracy": 0.815,
+        "batch_size": 8,
+        "warmup_requests": 8,
+        "wall_time_s": 53.057027639000125,
+        "generated_tokens": 42986,
+        "latency_kind": "amortized_batch_wall_time_per_prompt",
+        "mean_request_latency_s": null
+      }
+    },
+    "specdec_g5_bs8": {
+      "status": "complete",
+      "stats": {
+        "config": "specdec_g5_bs8",
+        "n_prompts": 200,
+        "tokens_per_sec": 703.5338479916276,
+        "mean_latency_s": 0.30017745500499815,
+        "mean_output_len": 211.185,
+        "mean_acceptance_length": 4.196136997212266,
+        "acceptance_rate": 0.6392273994424532,
+        "accuracy": 0.765,
+        "batch_size": 8,
+        "warmup_requests": 8,
+        "wall_time_s": 60.03549100099963,
+        "generated_tokens": 42237,
+        "latency_kind": "amortized_batch_wall_time_per_prompt",
+        "mean_request_latency_s": null
+      }
+    },
+    "baseline_bs16": {
+      "status": "complete",
+      "stats": {
+        "config": "baseline_bs16",
+        "n_prompts": 200,
+        "tokens_per_sec": 1139.4558141109203,
+        "mean_latency_s": 0.1860142336150011,
+        "mean_output_len": 211.955,
+        "mean_acceptance_length": null,
+        "acceptance_rate": null,
+        "accuracy": 0.765,
+        "batch_size": 16,
+        "warmup_requests": 16,
+        "wall_time_s": 37.20284672300022,
+        "generated_tokens": 42391,
+        "latency_kind": "amortized_batch_wall_time_per_prompt",
+        "mean_request_latency_s": null
+      }
+    },
+    "specdec_g2_bs16": {
+      "status": "complete",
+      "stats": {
+        "config": "specdec_g2_bs16",
+        "n_prompts": 200,
+        "tokens_per_sec": 1436.902588590266,
+        "mean_latency_s": 0.14768224490999957,
+        "mean_output_len": 212.205,
+        "mean_acceptance_length": 2.5955228457528365,
+        "acceptance_rate": 0.7977614228764183,
+        "accuracy": 0.785,
+        "batch_size": 16,
+        "warmup_requests": 16,
+        "wall_time_s": 29.53644898199991,
+        "generated_tokens": 42441,
+        "latency_kind": "amortized_batch_wall_time_per_prompt",
+        "mean_request_latency_s": null
+      }
+    },
+    "specdec_g5_bs16": {
+      "status": "complete",
+      "stats": {
+        "config": "specdec_g5_bs16",
+        "n_prompts": 200,
+        "tokens_per_sec": 1132.0739780177903,
+        "mean_latency_s": 0.1778549846650003,
+        "mean_output_len": 201.345,
+        "mean_acceptance_length": 4.224571368465341,
+        "acceptance_rate": 0.6449142736930683,
+        "accuracy": 0.785,
+        "batch_size": 16,
+        "warmup_requests": 16,
+        "wall_time_s": 35.57099693300006,
+        "generated_tokens": 40269,
+        "latency_kind": "amortized_batch_wall_time_per_prompt",
+        "mean_request_latency_s": null
+      }
+    },
+    "baseline_bs32": {
+      "status": "complete",
+      "stats": {
+        "config": "baseline_bs32",
+        "n_prompts": 200,
+        "tokens_per_sec": 1908.5712262900322,
+        "mean_latency_s": 0.10959245173499994,
+        "mean_output_len": 209.165,
+        "mean_acceptance_length": null,
+        "acceptance_rate": null,
+        "accuracy": 0.805,
+        "batch_size": 32,
+        "warmup_requests": 32,
+        "wall_time_s": 21.918490346999988,
+        "generated_tokens": 41833,
+        "latency_kind": "amortized_batch_wall_time_per_prompt",
+        "mean_request_latency_s": null
+      }
+    },
+    "specdec_g2_bs32": {
+      "status": "complete",
+      "stats": {
+        "config": "specdec_g2_bs32",
+        "n_prompts": 200,
+        "tokens_per_sec": 2121.330904713281,
+        "mean_latency_s": 0.09830385233000015,
+        "mean_output_len": 208.535,
+        "mean_acceptance_length": 2.594321372854914,
+        "acceptance_rate": 0.7971606864274571,
+        "accuracy": 0.795,
+        "batch_size": 32,
+        "warmup_requests": 32,
+        "wall_time_s": 19.66077046600003,
+        "generated_tokens": 41707,
+        "latency_kind": "amortized_batch_wall_time_per_prompt",
+        "mean_request_latency_s": null
+      }
+    },
+    "specdec_g5_bs32": {
+      "status": "complete",
+      "stats": {
+        "config": "specdec_g5_bs32",
+        "n_prompts": 200,
+        "tokens_per_sec": 1940.2217916325244,
+        "mean_latency_s": 0.10666048638999882,
+        "mean_output_len": 206.945,
+        "mean_acceptance_length": 4.24006979369804,
+        "acceptance_rate": 0.6480139587396079,
+        "accuracy": 0.83,
+        "batch_size": 32,
+        "warmup_requests": 32,
+        "wall_time_s": 21.332097277999765,
+        "generated_tokens": 41389,
+        "latency_kind": "amortized_batch_wall_time_per_prompt",
+        "mean_request_latency_s": null
+      }
+    }
+  },
+  "rows": [
+    {
+      "batch_size": 1,
+      "draft_length": 2,
+      "baseline_tokens_per_sec": 85.1428418779125,
+      "specdec_tokens_per_sec": 124.7634840729887,
+      "speedup": 1.4653431964590609,
+      "mean_acceptance_length": 2.602739726027397,
+      "acceptance_rate": 0.8013698630136986,
+      "baseline_accuracy": 0.785,
+      "specdec_accuracy": 0.8
+    },
+    {
+      "batch_size": 1,
+      "draft_length": 5,
+      "baseline_tokens_per_sec": 85.1428418779125,
+      "specdec_tokens_per_sec": 101.1246070134347,
+      "speedup": 1.1877053288688515,
+      "mean_acceptance_length": 4.242461412654604,
+      "acceptance_rate": 0.648492282530921,
+      "baseline_accuracy": 0.785,
+      "specdec_accuracy": 0.77
+    },
+    {
+      "batch_size": 4,
+      "draft_length": 2,
+      "baseline_tokens_per_sec": 309.5664956717808,
+      "specdec_tokens_per_sec": 452.44451643425555,
+      "speedup": 1.4615422623576222,
+      "mean_acceptance_length": 2.603195084485407,
+      "acceptance_rate": 0.8015975422427035,
+      "baseline_accuracy": 0.805,
+      "specdec_accuracy": 0.79
+    },
+    {
+      "batch_size": 4,
+      "draft_length": 5,
+      "baseline_tokens_per_sec": 309.5664956717808,
+      "specdec_tokens_per_sec": 346.2744821066422,
+      "speedup": 1.1185786800189812,
+      "mean_acceptance_length": 4.224656138563423,
+      "acceptance_rate": 0.6449312277126846,
+      "baseline_accuracy": 0.805,
+      "specdec_accuracy": 0.795
+    },
+    {
+      "batch_size": 8,
+      "draft_length": 2,
+      "baseline_tokens_per_sec": 607.3410683765617,
+      "specdec_tokens_per_sec": 810.184850392989,
+      "speedup": 1.333986605843458,
+      "mean_acceptance_length": 2.5920551423907128,
+      "acceptance_rate": 0.7960275711953564,
+      "baseline_accuracy": 0.795,
+      "specdec_accuracy": 0.815
+    },
+    {
+      "batch_size": 8,
+      "draft_length": 5,
+      "baseline_tokens_per_sec": 607.3410683765617,
+      "specdec_tokens_per_sec": 703.5338479916276,
+      "speedup": 1.1583834596797342,
+      "mean_acceptance_length": 4.196136997212266,
+      "acceptance_rate": 0.6392273994424532,
+      "baseline_accuracy": 0.795,
+      "specdec_accuracy": 0.765
+    },
+    {
+      "batch_size": 16,
+      "draft_length": 2,
+      "baseline_tokens_per_sec": 1139.4558141109203,
+      "specdec_tokens_per_sec": 1436.902588590266,
+      "speedup": 1.2610428336016115,
+      "mean_acceptance_length": 2.5955228457528365,
+      "acceptance_rate": 0.7977614228764183,
+      "baseline_accuracy": 0.765,
+      "specdec_accuracy": 0.785
+    },
+    {
+      "batch_size": 16,
+      "draft_length": 5,
+      "baseline_tokens_per_sec": 1139.4558141109203,
+      "specdec_tokens_per_sec": 1132.0739780177903,
+      "speedup": 0.9935216126841304,
+      "mean_acceptance_length": 4.224571368465341,
+      "acceptance_rate": 0.6449142736930683,
+      "baseline_accuracy": 0.765,
+      "specdec_accuracy": 0.785
+    },
+    {
+      "batch_size": 32,
+      "draft_length": 2,
+      "baseline_tokens_per_sec": 1908.5712262900322,
+      "specdec_tokens_per_sec": 2121.330904713281,
+      "speedup": 1.111475891228236,
+      "mean_acceptance_length": 2.594321372854914,
+      "acceptance_rate": 0.7971606864274571,
+      "baseline_accuracy": 0.805,
+      "specdec_accuracy": 0.795
+    },
+    {
+      "batch_size": 32,
+      "draft_length": 5,
+      "baseline_tokens_per_sec": 1908.5712262900322,
+      "specdec_tokens_per_sec": 1940.2217916325244,
+      "speedup": 1.0165833818023213,
+      "mean_acceptance_length": 4.24006979369804,
+      "acceptance_rate": 0.6480139587396079,
+      "baseline_accuracy": 0.805,
+      "specdec_accuracy": 0.83
+    }
+  ],
+  "method": "Batch 1 uses individual calls; larger caps queue all prompts in one call. Warmup is excluded.",
+  "latency_note": "mean_latency_s is amortized wall time per prompt for queued batches; see mean_request_latency_s for response latency.",
+  "provenance": {
+    "config": {
+      "target_model": "Qwen/Qwen2.5-3B-Instruct",
+      "draft_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "draft_sample_method": "probabilistic",
+      "temperature": 1.0,
+      "top_p": 1.0,
+      "max_tokens": 512,
+      "n_prompts": 200,
+      "seed": 0,
+      "batch_sizes": [
+        1,
+        4,
+        8,
+        16,
+        32
+      ],
+      "draft_lengths": [
+        2,
+        5
+      ],
+      "max_model_len": 2048,
+      "gpu_memory_utilization": 0.7,
+      "max_num_batched_tokens": 2048,
+      "enable_prefix_caching": true,
+      "enforce_eager": false,
+      "warmup_tokens": 64,
+      "output_dir": "results/batch_sweep"
+    },
+    "source_sha256": {
+      "run.py": "2eec3a9d4ccf4a587fa4cc885313ab8895d99b8f448962debdd9cad2c2ddc96a",
+      "src/generate.py": "914feaa9a97b774b6d4fa0e1f2f64c7c472bac7e1b6e0a7ee523780e15b8d0ee",
+      "src/sweep.py": "305a650a8ff07442d5dda8174de150b3e911779e50fb17aba0efa24aebe35799",
+      "src/experiments.py": "04b86158352d0d0a51e54b2fbfede9355e4650f939f35b6e64c3d550d753f239",
+      "src/data.py": "207245eb18ce55dd752e4274d25976c049a0f79ec205ede220c1fc985ed90750",
+      "src/reward.py": "75c79de0e9b22e8693423ed67dc4767334c4b5f2710dea1faa3f5d6583eea6cd",
+      "src/metrics.py": "c6565718c71cbe972d39b2842b62f6f5aec41aadb9ce204fb5f27670b6d95d49",
+      "requirements.txt": "5c30d816cedfff63cb4500ffa9d44e41ad56dc1e5158c715181cfbf75181aff1",
+      "requirements-gpu-lock.txt": "0466693c4b251a8dba77f6499e74053fff4d771cf129a5f7c707bce42114e0ff"
+    },
+    "packages": {
+      "torch": "2.13.0",
+      "vllm": "0.32.0",
+      "transformers": "5.19.0",
+      "datasets": "4.7.0",
+      "trl": "1.17.1",
+      "peft": "0.21.2"
+    },
+    "source_commit": "f4f99abb8004df4e09014c3919c207c4b4a999d2"
+  },
+  "model_revisions": {
+    "Qwen/Qwen2.5-3B-Instruct": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "Qwen/Qwen2.5-0.5B-Instruct": "7ae557604adf67be50417f59c2c2f167def9a775"
+  },
+  "runtime": {
+    "baseline_bs1": {
+      "kv_cache_capacity_tokens": 63312,
+      "preemption_warning_lines": 0,
+      "latency_kind": "mean_single_request_wall_time"
+    },
+    "specdec_g2_bs1": {
+      "kv_cache_capacity_tokens": 27424,
+      "preemption_warning_lines": 0,
+      "latency_kind": "mean_single_request_wall_time"
+    },
+    "specdec_g5_bs1": {
+      "kv_cache_capacity_tokens": 27552,
+      "preemption_warning_lines": 0,
+      "latency_kind": "mean_single_request_wall_time"
+    },
+    "baseline_bs4": {
+      "kv_cache_capacity_tokens": 63024,
+      "preemption_warning_lines": 0,
+      "latency_kind": "amortized_batch_wall_time_per_prompt"
+    },
+    "specdec_g2_bs4": {
+      "kv_cache_capacity_tokens": 26272,
+      "preemption_warning_lines": 0,
+      "latency_kind": "amortized_batch_wall_time_per_prompt"
+    },
+    "specdec_g5_bs4": {
+      "kv_cache_capacity_tokens": 26064,
+      "preemption_warning_lines": 0,
+      "latency_kind": "amortized_batch_wall_time_per_prompt"
+    },
+    "baseline_bs8": {
+      "kv_cache_capacity_tokens": 50736,
+      "preemption_warning_lines": 0,
+      "latency_kind": "amortized_batch_wall_time_per_prompt"
+    },
+    "specdec_g2_bs8": {
+      "kv_cache_capacity_tokens": 16816,
+      "preemption_warning_lines": 0,
+      "latency_kind": "amortized_batch_wall_time_per_prompt"
+    },
+    "specdec_g5_bs8": {
+      "kv_cache_capacity_tokens": 15904,
+      "preemption_warning_lines": 0,
+      "latency_kind": "amortized_batch_wall_time_per_prompt"
+    },
+    "baseline_bs16": {
+      "kv_cache_capacity_tokens": 49872,
+      "preemption_warning_lines": 0,
+      "latency_kind": "amortized_batch_wall_time_per_prompt"
+    },
+    "specdec_g2_bs16": {
+      "kv_cache_capacity_tokens": 15776,
+      "preemption_warning_lines": 0,
+      "latency_kind": "amortized_batch_wall_time_per_prompt"
+    },
+    "specdec_g5_bs16": {
+      "kv_cache_capacity_tokens": 14368,
+      "preemption_warning_lines": 0,
+      "latency_kind": "amortized_batch_wall_time_per_prompt"
+    },
+    "baseline_bs32": {
+      "kv_cache_capacity_tokens": 60352,
+      "preemption_warning_lines": 0,
+      "latency_kind": "amortized_batch_wall_time_per_prompt"
+    },
+    "specdec_g2_bs32": {
+      "kv_cache_capacity_tokens": 22912,
+      "preemption_warning_lines": 0,
+      "latency_kind": "amortized_batch_wall_time_per_prompt"
+    },
+    "specdec_g5_bs32": {
+      "kv_cache_capacity_tokens": 20256,
+      "preemption_warning_lines": 0,
+      "latency_kind": "amortized_batch_wall_time_per_prompt"
+    }
+  },
+  "source_archive_sha256": {
+    "results/batch_sweep/baseline_bs1/outputs.json": "0c783596b041cfff99fe015ce0fd71da4f5412530fcd0cea1d3b439a73c6df1d",
+    "results/batch_sweep/specdec_g2_bs1/outputs.json": "639beaacf1d5ea14a863151e2139957f0478f5f8221c2eab2d8e24be21645f6b",
+    "results/batch_sweep/specdec_g5_bs1/outputs.json": "ae7c236283a8374b6fab7b64174c95ac064ac219a4859af0cd8c69ff204d7f53",
+    "results/batch_sweep/baseline_bs4/outputs.json": "51021c4fb05f5b75d6a5366b75a85a9aaade4dc1c98e2cee96df59ddfcb7452b",
+    "results/batch_sweep/specdec_g2_bs4/outputs.json": "d97e6e18538d288820c8ad05be1e10a902c7d8e76cbf4407a8975ea8a556f3a2",
+    "results/batch_sweep/specdec_g5_bs4/outputs.json": "a5f7187eb72b8ee8fc85d1efb271c2048b0e97c04f49c190b582821f6f01c81a",
+    "results/batch_sweep/baseline_bs8/outputs.json": "51fd26127a09d961d0531f4d476c9789d9835f4892b4471f477ab2557020f608",
+    "results/batch_sweep/specdec_g2_bs8/outputs.json": "465f3984bf8d6c132cfafc0c64c091420c1004f701585a64de72ed39a445776c",
+    "results/batch_sweep/specdec_g5_bs8/outputs.json": "b929cf289475cfe5375fb5b1dca8815b3d474bff367fbdcdb375a73c9d8ed5da",
+    "results/batch_sweep/baseline_bs16/outputs.json": "832b03d0553ff0b0661fc40ae5dfc6b8dd583159ccd34645d4be491bb8d007e5",
+    "results/batch_sweep/specdec_g2_bs16/outputs.json": "5ab4a36a6654ad64c92e1cf48f7e8a4ca42a7de4437dd2f0d49543d3fc0c2dd8",
+    "results/batch_sweep/specdec_g5_bs16/outputs.json": "3be3f3963d5a32fd976ce6b1169b8c009fdf17f189cfbcfcdc3502c615c48cf1",
+    "results/batch_sweep/baseline_bs32/outputs.json": "f84a59f42f8dd81d9970b99570acf4684735ed194e84c60222ffe7e6aa29c53b",
+    "results/batch_sweep/specdec_g2_bs32/outputs.json": "4e7e50f6c20f284dcd83be6e6ca369adc7f55f015ad2f4e7695a3efd2ff327df",
+    "results/batch_sweep/specdec_g5_bs32/outputs.json": "d7c69850382b8afea5fa6cbe7e2edd1215fa73eb7151c624bd67be7239662ebd"
+  },
+  "limitations": [
+    "Single seed, 200 distinct prompts and one completion each; not a GRPO group-generation benchmark.",
+    "Concurrency is capped; all 200 requests are queued once for caps >1 and the batch drains at the end.",
+    "All new sweep arms use an excluded synthetic warmup; do not mix with historical unwarmed timings.",
+    "Request response metrics are unavailable in this vLLM runner; mean_latency_s is explicitly amortized for batches.",
+    "Preemption log counts are warning-line counts, not an exhaustive event total."
+  ]
+}

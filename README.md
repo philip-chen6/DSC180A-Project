@@ -499,11 +499,63 @@ questions were queued, this is a functional/resource check rather than the
 final scaling measurement; the full sweep queues 200. Prepared GRPO reward,
 checkpoint, and merge-path contracts bring the CPU suite to 104 passing tests.
 
-The warmed 200-question concurrency-one reference has completed: baseline
-85.14 tokens/sec, two-token speculation 124.76 tokens/sec (about 1.47x), and
-five-token speculation 101.12 tokens/sec (about 1.19x). These fresh controls
-use the sweep's explicit warmup and should not be substituted into historical
-unwarmed tables. The larger-concurrency runs are in progress.
+All 15 full cases completed without memory skips. The longest input was 192
+tokens (704 including the output allowance). These fresh controls use explicit
+warmup and should not be substituted into historical unwarmed tables.
+
+| Concurrency | Draft length | Baseline tok/s | Specdec tok/s | Speedup | Acceptance length | Acceptance rate |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 2 | 85.14 | 124.76 | 1.465x | 2.603 | 80.14% |
+| 1 | 5 | 85.14 | 101.12 | 1.188x | 4.242 | 64.85% |
+| 4 | 2 | 309.57 | 452.44 | 1.462x | 2.603 | 80.16% |
+| 4 | 5 | 309.57 | 346.27 | 1.119x | 4.225 | 64.49% |
+| 8 | 2 | 607.34 | 810.18 | 1.334x | 2.592 | 79.60% |
+| 8 | 5 | 607.34 | 703.53 | 1.158x | 4.205 | 64.09% |
+| 16 | 2 | 1139.46 | 1436.90 | 1.261x | 2.596 | 79.78% |
+| 16 | 5 | 1139.46 | 1132.07 | 0.994x | 4.225 | 64.49% |
+| 32 | 2 | 1908.57 | 2121.33 | 1.111x | 2.594 | 79.72% |
+| 32 | 5 | 1908.57 | 1940.22 | 1.017x | 4.240 | 64.80% |
+
+![Measured sampled concurrency sweep](benchmarks/rtx5070-batch-sweep/comparison.png)
+
+The [versioned summary](benchmarks/rtx5070-batch-sweep/summary.json) includes
+all scores, source/package provenance, model revisions, and archive hashes.
+Two-token speculation remains faster at every tested cap, but its relative
+gain shrinks from 46.5% to 11.1%. Acceptance stays approximately constant.
+Five-token drafting is around break-even at the largest caps. These are
+single-seed finite-queue measurements without repeated-timing confidence
+intervals. This queues distinct questions, rather than GRPO prompt groups.
+
+## GRPO and fixed-draft checkpoint evaluation
+
+`train_grpo` uses `config/grpo.json`: the pinned 3B policy in BF16, rank-16
+LoRA on attention and MLP projections, four sampled generations per prompt,
+512 completion tokens, learning rate 2e-5, and 100 optimizer steps. Only the
+adapter is trained. The train split and existing correctness reward are used;
+speculative decoding is used only in later evaluation. Adapters at steps 0,
+25, 50, 75, and 100, optimizer states, rewards, and memory/timing summaries
+are saved in ignored local checkpoint/results directories.
+
+Generation uses Transformers with KV caching. TRL's colocated vLLM creates a
+second BF16 policy copy; two 3B copies plus caches and training state exceed
+this GPU's usable memory. This retains the 3B model without quantization.
+The separate five-step smoke config cannot overwrite the full run.
+
+`staleness` merges each adapter on CPU into its original pinned base, then
+evaluates baseline and sampled speculation on 100 fixed test questions with
+the unchanged 0.5B draft and two proposal tokens. It records matched speedup,
+acceptance, and accuracy, and checks draft weight hashes before/after.
+Merge directories are ignored, constrained to `models/`, and only completed
+merges can be reclaimed if disk space is tight. Reward and checkpoint curves
+are saved beside the JSON summaries. A real training/merge smoke test precedes
+the full experiment.
+
+```bash
+python run.py train_grpo --config config/grpo_smoke.json
+python run.py staleness --config config/staleness_smoke.json
+python run.py train_grpo
+python run.py staleness
+```
 
 ## Running each target
 

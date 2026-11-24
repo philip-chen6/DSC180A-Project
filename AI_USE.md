@@ -150,3 +150,14 @@ concurrency cases remain in progress at this checkpoint. Training argument
 compatibility was checked against the installed TRL/Transformers APIs before
 loading any RL policy; deprecated warmup/checkpoint arguments were corrected.
 
+The completed 15-case batch sweep was audited against exact saved answers,
+settings, model revisions, and source hashes. All cases fit the shared memory
+settings. Codex exported the real-data plot and compact summary to
+`benchmarks/rtx5070-batch-sweep/`. Two-token sampled speedup decreased from
+1.465x at concurrency 1 to 1.111x at 32 while acceptance remained near 80%.
+Five-token speculation was approximately break-even at the largest caps.
+These are single-seed finite-queue measurements without repeated timing
+intervals. GRPO and staleness CLI targets were then connected; all 107 CPU
+tests passed before the five-step GPU training smoke. No outputs or timings
+were fabricated. No teammate-owned modules, drivers, or packages changed.
+

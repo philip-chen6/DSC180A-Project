@@ -63,13 +63,20 @@ def test_check_uses_batch_invariance_without_changing_benchmark_environment(monk
     assert os.environ.get("VLLM_BATCH_INVARIANT") == original
 
 
-def test_sweep_dispatches_its_config_without_starting_generation(tmp_path, monkeypatch):
-    from src import sweep
+@pytest.mark.parametrize("target,module_name,function,filename", [
+    ("sweep", "src.sweep", "run_sweep", "sweep"),
+    ("train_grpo", "src.train_grpo", "run_training", "grpo"),
+    ("staleness", "src.staleness", "run_staleness", "staleness"),
+])
+def test_experiment_dispatches_its_config_without_starting_generation(
+        tmp_path, monkeypatch, target, module_name, function, filename):
+    import importlib
+    module = importlib.import_module(module_name)
     (tmp_path / "config").mkdir()
     config = {"output_dir": "results/sweep"}
-    (tmp_path / "config/sweep.json").write_text(json.dumps(config))
+    (tmp_path / f"config/{filename}.json").write_text(json.dumps(config))
     monkeypatch.setattr(run, "ROOT", tmp_path)
     operation = Mock(return_value=0)
-    monkeypatch.setattr(sweep, "run_sweep", operation)
-    assert run.main(["sweep"]) == 0
+    monkeypatch.setattr(module, function, operation)
+    assert run.main([target]) == 0
     operation.assert_called_once_with(config, tmp_path)

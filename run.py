@@ -18,7 +18,7 @@ from src.reward import reward
 ROOT = Path(__file__).resolve().parent
 TARGETS = ("baseline", "specdec", "baseline_sample", "specdec_sample",
            "eval", "eval_sample", "plot", "test", "check",
-           "train", "acceptance", "draftcost", "sweep")
+           "train", "acceptance", "draftcost", "sweep", "train_grpo", "staleness")
 
 # Self-speculation targets and their default configs. They manage their own
 # models (training, teacher-forced acceptance, or child vLLM timing runs).
@@ -174,12 +174,18 @@ def main(argv: list[str] | None = None) -> int:
         ).returncode
 
     try:
-        if target == "sweep":
+        if target in ("sweep", "train_grpo", "staleness"):
             if args.outputs:
-                parser.error("sweep stores independent archives under config.output_dir")
-            from src.sweep import run_sweep
-            config_path = ROOT / (args.config or Path("config/sweep.json"))
-            return run_sweep(json.loads(config_path.read_text(encoding="utf-8")), ROOT)
+                parser.error(f"{target} stores archives under its configured output directories")
+            if target == "sweep":
+                from src.sweep import run_sweep as operation
+            elif target == "train_grpo":
+                from src.train_grpo import run_training as operation
+            else:
+                from src.staleness import run_staleness as operation
+            default_config = "grpo" if target == "train_grpo" else target
+            config_path = ROOT / (args.config or Path(f"config/{default_config}.json"))
+            return operation(json.loads(config_path.read_text(encoding="utf-8")), ROOT)
         if target == "eval_sample":
             return _evaluate_sampled_pair(
                 ROOT / (args.baseline_config or Path("config/baseline_sample.json")),
