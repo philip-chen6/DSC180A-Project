@@ -17,6 +17,6 @@ def test_each_step_uses_its_own_baseline():
 def test_only_checkpoint_subdirectories_may_be_cleaned(tmp_path):
     merged = tmp_path / "models" / "merged"
     assert validate_merge_path(merged / "step-25", merged) == (merged / "step-25").resolve()
-    for unsafe in (merged, tmp_path / "checkpoints/step-25", merged / "../step-25"):
+    for unsafe in (merged, tmp_path / "checkpoints/step-25", merged / "../step-25", merged / "step-other"):
         with pytest.raises(ValueError, match="checkpoint subdirectory"):
             validate_merge_path(unsafe, merged)

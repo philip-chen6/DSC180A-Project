@@ -21,7 +21,8 @@ def file_hash(path):
 
 def validate_merge_path(path, merged_root):
     path, merged_root = Path(path).resolve(), Path(merged_root).resolve()
-    if path == merged_root or not path.is_relative_to(merged_root) or not path.name.startswith("step-"):
+    if (path == merged_root or not path.is_relative_to(merged_root)
+            or not path.name.startswith("step-") or not path.name[5:].isdigit()):
         raise ValueError(f"Merged-model path must be a checkpoint subdirectory of {merged_root}")
     return path
 
