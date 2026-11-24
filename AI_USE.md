@@ -184,3 +184,9 @@ of already-saved checkpoints were prepared during training with limited CPU
 threads. GPU checkpoint timing starts only after the training process exits;
 CPU merge preparation does not overlap those inference measurements.
 
+The completed training reward/KL figures were inspected and exported with the
+native training summary. Mean rollout reward was 0.865, mean rollout KL was
+0.00413, 79% of prompt groups had zero reward variance, and 1.25% of completions
+reached the output cap. These describe training rollouts, not held-out policy
+improvement. No monotonic reward or acceptance trend is assumed in the report.
+

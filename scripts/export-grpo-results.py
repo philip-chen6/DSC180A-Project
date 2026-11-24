@@ -133,7 +133,14 @@ def main():
     blocks = [{"start_step": start, "end_step": start + 24,
                "mean_reward": statistics.mean(entry["reward"] for entry in reward_points[start - 1:start + 24])}
               for start in (1, 26, 51, 76)]
-    exported = {"training": training, "evaluation": staleness, "runs": runs,
+    diagnostics = {
+        "mean_rollout_reward": statistics.mean(entry["reward"] for entry in reward_points),
+        "mean_rollout_kl": statistics.mean(entry["kl"] for entry in reward_points),
+        "last_10_step_mean_rollout_kl": statistics.mean(entry["kl"] for entry in reward_points[-10:]),
+        "zero_reward_variance_group_fraction": statistics.mean(entry["frac_reward_zero_std"] for entry in reward_points),
+        "completion_clipped_fraction": statistics.mean(entry["completions/clipped_ratio"] for entry in reward_points),
+    }
+    exported = {"training": training, "training_diagnostics": diagnostics, "evaluation": staleness, "runs": runs,
                 "reward_by_step": reward_points, "reward_blocks": blocks,
                 "adapter_sha256": adapter_hashes, "frozen_reference_adapter_sha256": reference_hashes,
                 "source_archive_sha256": archive_hashes,
@@ -149,6 +156,7 @@ def main():
                 ]}
     destination = ROOT / "benchmarks/rtx5070-grpo"
     write_json(destination / "summary.json", exported)
+    write_json(destination / "training-summary.json", training)
     shutil.copyfile(training_dir / "reward.png", destination / "reward.png")
     shutil.copyfile(evaluation_dir / "comparison.png", destination / "comparison.png")
     plot_policy_drift(reward_points, destination / "policy-drift.png")

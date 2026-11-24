@@ -569,6 +569,15 @@ step zero. Every stored tensor in the merged step-zero model was checked
 against the original base: all 434 tensors matched exactly. Held-out
 checkpoint measurements are the next stage, not yet a completed finding.
 
+The measured [training summary](benchmarks/rtx5070-grpo/training-summary.json),
+[reward curve](benchmarks/rtx5070-grpo/reward.png), and
+[rollout KL curve](benchmarks/rtx5070-grpo/policy-drift.png) are versioned.
+Mean rollout reward was 0.865; 79% of prompt groups had identical rewards, and
+1.25% of completions reached the length cap. Mean rollout KL was 0.00413
+(0.00714 over the final ten steps). Changing prompt difficulty and sparse
+within-group reward variation limit what the training reward curve establishes.
+Held-out checkpoint accuracy is evaluated separately.
+
 ```bash
 python run.py train_grpo --config config/grpo_smoke.json
 python run.py staleness --config config/staleness_smoke.json
