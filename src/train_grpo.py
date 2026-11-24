@@ -128,7 +128,8 @@ def run_training(config, root):
         num_generations=config["num_generations"], max_completion_length=config["max_completion_length"],
         temperature=config["temperature"], top_p=config["top_p"], top_k=0,
         learning_rate=config["learning_rate"], beta=config["beta"], loss_type="grpo",
-        optim="adamw_torch", lr_scheduler_type="linear", warmup_ratio=config["warmup_ratio"],
+        optim="adamw_torch", lr_scheduler_type="linear",
+        warmup_steps=math.ceil(config["warmup_ratio"] * config["max_steps"]),
         weight_decay=0.0, max_grad_norm=1.0, bf16=True, tf32=True,
         gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},
         use_vllm=config["use_vllm"], vllm_mode="colocate", vllm_enable_sleep_mode=True,
@@ -136,7 +137,7 @@ def run_training(config, root):
         vllm_max_model_length=config["max_model_len"],
         generation_kwargs={"use_cache": True}, cache_implementation="dynamic",
         logging_steps=1, logging_nan_inf_filter=False, save_strategy="steps", save_steps=config["save_steps"],
-        save_safetensors=True, save_only_model=False, report_to=[], push_to_hub=False,
+        save_only_model=False, report_to=[], push_to_hub=False,
         seed=config["seed"], data_seed=config["seed"], remove_unused_columns=False,
         dataloader_num_workers=0,
     )
