@@ -1,12 +1,12 @@
 """LoRA GRPO training; speculative decoding is used only in later evaluation."""
 
-from typing import Any
-
+import hashlib
 import json
 import math
 from pathlib import Path
 import statistics
 import time
+from typing import Any
 
 from src.data import format_prompt, load_gsm8k
 from src.experiments import fingerprint, read_json, record_provenance, write_json
@@ -180,8 +180,8 @@ def run_training(config, root):
             with progress_path.open("a", encoding="utf-8") as stream:
                 stream.write(json.dumps(entry, allow_nan=False) + "\n")
             write_json(results / "progress.json", {"step": state.global_step, "metrics": history})
-            if "loss" in entry and entry["loss"] is None:
-                raise RuntimeError("Non-finite GRPO loss; training stopped")
+            if any(name in entry and entry[name] is None for name in ("loss", "grad_norm")):
+                raise RuntimeError("Non-finite GRPO loss or gradient; training stopped")
 
         def on_save(self, args, state, control, **kwargs):
             write_json(output / f"checkpoint-{state.global_step}/step.json", {"step": state.global_step})
@@ -207,12 +207,21 @@ def run_training(config, root):
                    median_step_s=statistics.median(steady), estimated_100_step_s=statistics.median(steady) * 100,
                    peak_allocated_gib=torch.cuda.max_memory_allocated() / 2**30,
                    peak_reserved_gib=torch.cuda.max_memory_reserved() / 2**30)
+    adapter_hashes = {}
+    for step in (0, completed):
+        with (output / f"checkpoint-{step}/adapter_model.safetensors").open("rb") as stream:
+            adapter_hashes[str(step)] = hashlib.file_digest(stream, "sha256").hexdigest()
+    summary["adapter_sha256"] = adapter_hashes
+    summary["steps_with_nonzero_gradient"] = sum(
+        bool(entry.get("grad_norm") and entry["grad_norm"] > 0) for entry in history)
     write_json(results / "summary.json", summary)
     plot_training(history, results / "reward.png")
     print(json.dumps(summary, indent=2), flush=True)
     return 0
 
 
+def _completion_text(completion: Any) -> str:
+    """Return text for a plain-string or conversational TRL completion."""
     if isinstance(completion, str):
         return completion
     if isinstance(completion, list) and completion and isinstance(completion[-1], dict):
