@@ -137,4 +137,11 @@ warmup with an illegal memory access. Its completed baseline and failure log
 were retained. Restoring the previously validated 2,048-token context passed
 the same speculative probe; the shared sweep config uses that context for
 both arms. No installation, driver, or system CUDA changes were made.
+The restored-context queued GPU preflight passed baseline and both draft
+lengths at concurrency 4 and 32, with eight measured questions and warmup
+excluded. Prepared GRPO/LoRA and fixed-draft checkpoint-evaluation modules
+use the existing prompt/reward functions and retain step-zero adapters.
+Their pure reward, checkpoint, and path contracts brought the CPU suite to
+104 passing tests. RL training has not started at this checkpoint; the full
+batch sweep is the next GPU stage, as requested.
 

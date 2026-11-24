@@ -492,6 +492,13 @@ and `comparison.png` plots throughput and speedup versus concurrency with a
 dashed 1.0x reference. The 98 CPU tests cover batching, warmup exclusion,
 failure isolation, resume validation, and matched comparison arithmetic.
 
+The restored-context GPU preflight passed with eight questions at concurrency
+4 and 32, for baseline and both draft lengths. Its 32-request synthetic warmup
+also completed. No memory skips were needed. Because only eight measured
+questions were queued, this is a functional/resource check rather than the
+final scaling measurement; the full sweep queues 200. Prepared GRPO reward,
+checkpoint, and merge-path contracts bring the CPU suite to 104 passing tests.
+
 ## Running each target
 
 ```bash
