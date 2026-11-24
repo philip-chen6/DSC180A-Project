@@ -31,3 +31,12 @@ def test_training_uses_train_split_and_existing_prompt_formatter(monkeypatch):
 
 def test_nonfinite_metrics_are_explicitly_null():
     assert train_grpo._finite_logs({"reward": 0.5, "loss": float("nan")}) == {"reward": 0.5, "loss": None}
+
+
+def test_training_refuses_to_overwrite_another_experiment(tmp_path):
+    config = {"max_steps": 5, "save_steps": 5, "per_device_train_batch_size": 1,
+              "gradient_accumulation_steps": 4, "num_generations": 4, "use_vllm": False,
+              "output_dir": "checkpoints/prior", "results_dir": "results/new"}
+    train_grpo.write_json(tmp_path / "checkpoints/prior/training-manifest.json", {"config": {"different": True}})
+    with pytest.raises(RuntimeError, match="different settings"):
+        train_grpo.run_training(config, tmp_path)

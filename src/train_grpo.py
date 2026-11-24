@@ -85,6 +85,9 @@ def run_training(config, root):
         raise ValueError("Effective batch size must be divisible by num_generations")
     if config["use_vllm"] and config.get("speculative_config"):
         raise ValueError("Speculative decoding must not be used inside training")
+    prior_manifest = output / "training-manifest.json"
+    if prior_manifest.exists() and read_json(prior_manifest)["config"] != config:
+        raise RuntimeError("Training output_dir already belongs to different settings; choose a fresh directory")
     sources = ("run.py", "src/train_grpo.py", "src/data.py", "src/reward.py", "src/experiments.py",
                "requirements.txt", "requirements-gpu-lock.txt")
     record_provenance(root, results, config, sources)
