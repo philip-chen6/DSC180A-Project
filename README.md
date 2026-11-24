@@ -499,6 +499,12 @@ questions were queued, this is a functional/resource check rather than the
 final scaling measurement; the full sweep queues 200. Prepared GRPO reward,
 checkpoint, and merge-path contracts bring the CPU suite to 104 passing tests.
 
+The warmed 200-question concurrency-one reference has completed: baseline
+85.14 tokens/sec, two-token speculation 124.76 tokens/sec (about 1.47x), and
+five-token speculation 101.12 tokens/sec (about 1.19x). These fresh controls
+use the sweep's explicit warmup and should not be substituted into historical
+unwarmed tables. The larger-concurrency runs are in progress.
+
 ## Running each target
 
 ```bash

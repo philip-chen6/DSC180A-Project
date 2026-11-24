@@ -144,4 +144,9 @@ use the existing prompt/reward functions and retain step-zero adapters.
 Their pure reward, checkpoint, and path contracts brought the CPU suite to
 104 passing tests. RL training has not started at this checkpoint; the full
 batch sweep is the next GPU stage, as requested.
+The full sweep's warmed concurrency-one runs completed at 85.14 tokens/sec
+baseline, 124.76 for draft length 2, and 101.12 for draft length 5. The larger
+concurrency cases remain in progress at this checkpoint. Training argument
+compatibility was checked against the installed TRL/Transformers APIs before
+loading any RL policy; deprecated warmup/checkpoint arguments were corrected.
 
