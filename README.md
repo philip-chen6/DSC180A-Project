@@ -510,7 +510,7 @@ warmup and should not be substituted into historical unwarmed tables.
 | 4 | 2 | 309.57 | 452.44 | 1.462x | 2.603 | 80.16% |
 | 4 | 5 | 309.57 | 346.27 | 1.119x | 4.225 | 64.49% |
 | 8 | 2 | 607.34 | 810.18 | 1.334x | 2.592 | 79.60% |
-| 8 | 5 | 607.34 | 703.53 | 1.158x | 4.205 | 64.09% |
+| 8 | 5 | 607.34 | 703.53 | 1.158x | 4.196 | 63.92% |
 | 16 | 2 | 1139.46 | 1436.90 | 1.261x | 2.596 | 79.78% |
 | 16 | 5 | 1139.46 | 1132.07 | 0.994x | 4.225 | 64.49% |
 | 32 | 2 | 1908.57 | 2121.33 | 1.111x | 2.594 | 79.72% |
@@ -549,6 +549,13 @@ Merge directories are ignored, constrained to `models/`, and only completed
 merges can be reclaimed if disk space is tight. Reward and checkpoint curves
 are saved beside the JSON summaries. A real training/merge smoke test precedes
 the full experiment.
+
+The real five-step 3B smoke passed: 93.1 seconds including save overhead,
+13.17-second steady median steps, peak PyTorch allocation 6.65 GiB and reserve
+6.91 GiB. Three steps had nonzero gradients and the final adapter hash differs
+from step zero. The initial 100-step estimate is about 22 minutes of step time,
+with answer-length and checkpoint overhead variation. No fallback or
+quantization was needed. Full-run measurements will supersede this estimate.
 
 ```bash
 python run.py train_grpo --config config/grpo_smoke.json

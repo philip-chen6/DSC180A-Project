@@ -161,3 +161,10 @@ intervals. GRPO and staleness CLI targets were then connected; all 107 CPU
 tests passed before the five-step GPU training smoke. No outputs or timings
 were fabricated. No teammate-owned modules, drivers, or packages changed.
 
+The five-step BF16 3B LoRA training smoke completed with valid rewards,
+changed adapter hashes, three nonzero-gradient steps, and 6.65 GiB peak
+PyTorch allocations (6.91 GiB reserved). The 13.17-second steady median implied
+about 22 minutes for 100 optimizer steps before answer/save variation. Codex
+reported this estimate before starting the fresh full run. The smoke adapters
+are kept separately; no smoke update initializes the full experiment.
+
