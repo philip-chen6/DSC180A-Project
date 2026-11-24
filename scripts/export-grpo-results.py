@@ -157,6 +157,8 @@ def main():
     destination = ROOT / "benchmarks/rtx5070-grpo"
     write_json(destination / "summary.json", exported)
     write_json(destination / "training-summary.json", training)
+    write_json(destination / "checkpoint-summary.json", dict(
+        staleness, status="complete", completed_steps=[entry["step"] for entry in audited_rows]))
     shutil.copyfile(training_dir / "reward.png", destination / "reward.png")
     shutil.copyfile(evaluation_dir / "comparison.png", destination / "comparison.png")
     plot_policy_drift(reward_points, destination / "policy-drift.png")
