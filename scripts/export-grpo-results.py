@@ -69,6 +69,55 @@ def audit_step_zero(config, evaluation):
     return {"status": "exact base match", "tensors": len(before), "stored_elements": elements}
 
 
+def plot_study_overview(batch, evaluation, rewards, destination):
+    import matplotlib
+    matplotlib.use("Agg", force=True)
+    import matplotlib.pyplot as plt
+    fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+    for length in batch["draft_lengths"]:
+        rows = [row for row in batch["rows"] if row["draft_length"] == length]
+        axes[0, 0].plot([row["batch_size"] for row in rows], [row["speedup"] for row in rows],
+                        marker="o", label=f"Draft length {length}")
+    axes[0, 0].axhline(1, color="gray", linestyle="--")
+    axes[0, 0].set(xscale="log", xlabel="Maximum concurrent sequences", ylabel="Speculative / baseline tok/s",
+                   title="Batch scaling: 200 test questions")
+    axes[0, 0].set_xticks(batch["batch_sizes"], labels=[str(value) for value in batch["batch_sizes"]])
+    axes[0, 0].legend()
+    rows = evaluation["rows"]
+    steps = [row["step"] for row in rows]
+    rates = [100 * row["acceptance_rate"] for row in rows]
+    axes[0, 1].plot(steps, rates, marker="o", color="tab:orange")
+    axes[0, 1].set(xlabel="GRPO optimizer step", ylabel="Accepted draft tokens (%)",
+                   title="Fixed-draft acceptance: 100 test questions", ylim=(min(rates) - 2, max(rates) + 2))
+    for step, rate in zip(steps, rates):
+        axes[0, 1].annotate(f"{rate:.2f}%", (step, rate), xytext=(0, 8), textcoords="offset points", ha="center", fontsize=9)
+    training_steps = [entry["step"] for entry in rewards]
+    values = [entry["reward"] for entry in rewards]
+    axes[1, 0].plot(training_steps, values, alpha=0.25, label="Per-step reward")
+    axes[1, 0].plot(training_steps, [statistics.mean(values[max(0, i - 9):i + 1]) for i in range(len(values))],
+                    label="10-step moving mean")
+    axes[1, 0].set(xlabel="GRPO optimizer step", ylabel="Mean correctness reward", ylim=(-0.03, 1.03),
+                   title="Training rollouts: four answers per prompt")
+    axes[1, 0].legend(loc="lower center")
+    speedups = [row["speedup"] for row in rows]
+    axes[1, 1].plot(steps, speedups, marker="o", color="tab:green")
+    axes[1, 1].axhline(1, color="gray", linestyle="--", label="1.0x baseline")
+    axes[1, 1].set(xlabel="GRPO optimizer step", ylabel="Speculative / baseline tok/s",
+                   title="Checkpoint speedup: draft length 2, concurrency 1",
+                   ylim=(0.95, max(1.65, max(speedups) + 0.1)))
+    for step, speed in zip(steps, speedups):
+        axes[1, 1].annotate(f"{speed:.2f}x", (step, speed), xytext=(0, 8), textcoords="offset points", ha="center", fontsize=9)
+    axes[1, 1].legend(loc="lower center")
+    for axis in (axes[0, 1], axes[1, 1]):
+        axis.set_xticks(steps)
+    for axis in axes.flat:
+        axis.grid(alpha=0.2)
+    fig.suptitle("Speculative decoding under batching and GRPO\nRTX 5070, Qwen2.5-3B target / fixed 0.5B draft, BF16, temperature 1", fontsize=14)
+    fig.tight_layout()
+    fig.savefig(destination, dpi=170)
+    plt.close(fig)
+
+
 def main():
     config = read_json(ROOT / "config/grpo.json")
     evaluation = read_json(ROOT / "config/staleness.json")
@@ -162,6 +211,8 @@ def main():
     shutil.copyfile(training_dir / "reward.png", destination / "reward.png")
     shutil.copyfile(evaluation_dir / "comparison.png", destination / "comparison.png")
     plot_policy_drift(reward_points, destination / "policy-drift.png")
+    plot_study_overview(read_json(ROOT / "benchmarks/rtx5070-batch-sweep/summary.json"),
+                        staleness, reward_points, destination / "study-overview.png")
     print(json.dumps({"destination": str(destination), "rows": audited_rows, "reward_blocks": blocks}, indent=2))
 
 
