@@ -175,3 +175,12 @@ adapter hash changed while the frozen reference adapter still matched step
 zero exactly. Optimizer and trainer states were present. The final export
 also checks frozen-reference hashes and plots the trainer's rollout KL metric.
 
+Full 3B BF16 LoRA GRPO completed all 100 optimizer steps in 1,486.1 seconds,
+with 6.72 GiB peak PyTorch allocation, 7.18 GiB reserved, 98 nonzero-gradient
+steps, and all five requested adapters. No fallback or quantization was used.
+The untrained merged model was compared tensor by tensor with the original
+base: 434 tensors and 3,085,938,688 stored elements matched exactly. CPU merges
+of already-saved checkpoints were prepared during training with limited CPU
+threads. GPU checkpoint timing starts only after the training process exits;
+CPU merge preparation does not overlap those inference measurements.
+

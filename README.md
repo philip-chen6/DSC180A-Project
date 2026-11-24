@@ -36,8 +36,9 @@ tokens and confirmed 118.87 tokens/sec on 200 questions (1.46x baseline).
 The earlier full results used batch invariance and greedy proposals.
 A new 200-question concurrency sweep completed all 15 cases: two-token sampled
 speedup fell from 1.465x at concurrency 1 to 1.111x at 32 while acceptance stayed
-near 80%. The 3B BF16 LoRA GRPO five-step smoke passed; the fresh 100-step run
-is now underway, with checkpoint 25 saved. RL checkpoint evaluation follows.
+near 80%. The 3B BF16 LoRA GRPO five-step smoke and fresh 100-step run passed.
+All five requested adapters are saved; fixed-draft checkpoint evaluation is
+now underway.
 
 The compact [benchmark summary](benchmarks/rtx5070-gsm8k/summary.json),
 [draft-length sweep plot](benchmarks/rtx5070-gsm8k/draft-length-sweep-20.png),
@@ -558,6 +559,15 @@ The real five-step 3B smoke passed: 93.1 seconds including save overhead,
 from step zero. The initial 100-step estimate is about 22 minutes of step time,
 with answer-length and checkpoint overhead variation. No fallback or
 quantization was needed. Full-run measurements will supersede this estimate.
+
+The fresh full run completed all 100 steps in **1,486.1 seconds (24m46s)**,
+with a 13.68-second steady median. Peak PyTorch allocation was **6.72 GiB**
+(7.18 GiB reserved); 98 steps had nonzero gradients. Checkpoints 0, 25, 50,
+75, and 100 are saved with the trained adapter and frozen reference; nonzero
+steps also have optimizer/trainer state. The final adapter hash differs from
+step zero. Every stored tensor in the merged step-zero model was checked
+against the original base: all 434 tensors matched exactly. Held-out
+checkpoint measurements are the next stage, not yet a completed finding.
 
 ```bash
 python run.py train_grpo --config config/grpo_smoke.json
