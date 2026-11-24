@@ -47,6 +47,28 @@ def plot_policy_drift(metrics, destination):
     plt.close(fig)
 
 
+def audit_step_zero(config, evaluation):
+    """Verify a retained initial merge has exactly the original base weights."""
+    merged = ROOT / evaluation["merged_dir"] / "step-0"
+    if not merged.exists():
+        return {"status": "merge reclaimed; tensor comparison unavailable"}
+    from huggingface_hub import snapshot_download
+    from safetensors import safe_open
+    import torch
+    original = Path(snapshot_download(config["model"], revision=config["model_revision"], local_files_only=True))
+    before = read_json(original / "model.safetensors.index.json")["weight_map"]
+    after = read_json(merged / "model.safetensors.index.json")["weight_map"]
+    assert before.keys() == after.keys()
+    elements = 0
+    for name in before:
+        with safe_open(str(original / before[name]), framework="pt", device="cpu") as a:
+            with safe_open(str(merged / after[name]), framework="pt", device="cpu") as b:
+                weight = a.get_tensor(name)
+                assert torch.equal(weight, b.get_tensor(name)), name
+                elements += weight.numel()
+    return {"status": "exact base match", "tensors": len(before), "stored_elements": elements}
+
+
 def main():
     config = read_json(ROOT / "config/grpo.json")
     evaluation = read_json(ROOT / "config/staleness.json")
@@ -116,6 +138,7 @@ def main():
                 "adapter_sha256": adapter_hashes, "frozen_reference_adapter_sha256": reference_hashes,
                 "source_archive_sha256": archive_hashes,
                 "provenance": provenance, "training_test_question_overlap": 0,
+                "step_zero_weight_audit": audit_step_zero(config, evaluation),
                 "limitations": [
                     "One training seed and 100 optimizer steps; four rollouts for one question per step.",
                     "The 1024-question training subset is sampled from; it is not fully traversed in 100 steps.",
