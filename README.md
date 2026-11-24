@@ -457,9 +457,15 @@ PY
 concurrency 1, 4, 8, 16, and 32 with baseline and sampled drafts of length 2
 and 5. It uses the 3B/0.5B BF16 pair, temperature 1, top_p 1, optimized
 execution, 200 fixed GSM8K test questions, seed 0, and 512 output tokens.
-The shared starting resource limits are a 1,024-token context, 0.7 GPU memory
+The shared starting resource limits are a 2,048-token context, 0.7 GPU memory
 budget, and 2,048 scheduled tokens per iteration. The longest formatted prompt
 plus 512 output tokens is checked before any GPU run.
+An initial 1,024-token context with a 2,048-token scheduling budget triggered
+an illegal memory access in compiled SiLU during vLLM's engine autotune/warmup.
+The same speculative probe passed after restoring the previously validated
+2,048-token context. The failed diagnostic logs are retained separately; this
+does not establish a general limitation of shorter contexts. No driver or
+system CUDA changes were made.
 
 `batch_size` defaults to 1, preserving one blocking call per prompt. Values
 above 1 set `max_num_seqs=batch_size` and submit the entire prompt set to one

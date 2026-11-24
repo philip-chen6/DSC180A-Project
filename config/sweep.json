@@ -9,7 +9,7 @@
   "seed": 0,
   "batch_sizes": [1, 4, 8, 16, 32],
   "draft_lengths": [2, 5],
-  "max_model_len": 1024,
+  "max_model_len": 2048,
   "gpu_memory_utilization": 0.7,
   "max_num_batched_tokens": 2048,
   "enable_prefix_caching": true,

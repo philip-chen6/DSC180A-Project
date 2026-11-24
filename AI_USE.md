@@ -132,4 +132,9 @@ rewards/settings on resume, and skip only actual memory failures. The sweep
 compares baseline against draft lengths 2 and 5 at concurrency 1, 4, 8, 16,
 and 32 with real-data throughput/speedup plots. All 98 CPU tests passed before
 GPU preflight. No teammate-owned data, reward, or metrics logic changed.
+The initial shorter-context speculative preflight failed in compiled engine
+warmup with an illegal memory access. Its completed baseline and failure log
+were retained. Restoring the previously validated 2,048-token context passed
+the same speculative probe; the shared sweep config uses that context for
+both arms. No installation, driver, or system CUDA changes were made.
 
