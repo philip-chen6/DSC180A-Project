@@ -48,6 +48,9 @@ def test_baseline_measurements(fake_vllm, capsys):
         "config": "baseline", "n_prompts": 2, "tokens_per_sec": 1.0,
         "mean_latency_s": 2.5, "mean_output_len": 2.5,
         "mean_acceptance_length": None, "acceptance_rate": None, "accuracy": None,
+        "batch_size": 1, "warmup_requests": 0, "wall_time_s": 5.0,
+        "generated_tokens": 5, "latency_kind": "mean_single_request_wall_time",
+        "mean_request_latency_s": None,
     }
     module.LLM.assert_called_once_with(model="target", seed=0, tensor_parallel_size=1,
                                        disable_log_stats=False)
@@ -156,3 +159,44 @@ def test_counter_reset_fails(fake_vllm):
     llm.get_metrics.side_effect = [counters(4, 20, 12), counters(1, 5, 3)]
     with pytest.raises(RuntimeError, match="counters reset"):
         generate.run_generation(["one", "two"], config)
+
+
+def test_batch_submits_all_prompts_and_counts_tokens_once(fake_vllm, monkeypatch):
+    config, module, llm = fake_vllm
+    config.update(batch_size=4, max_num_seqs=1, label="baseline_bs4")
+    first, second = [call[0] for call in llm.generate.side_effect]
+    first.metrics = SimpleNamespace(arrival_time=10, finished_time=12)
+    second.metrics = SimpleNamespace(arrival_time=10, finished_time=14)
+    llm.generate.side_effect = [[first, second]]
+    monkeypatch.setattr(generate, "perf_counter", Mock(side_effect=[10.0, 14.0]))
+    completions, stats = generate.run_generation(["one", "two"], config)
+    assert completions == ["42", "7"]
+    assert module.LLM.call_args.kwargs["max_num_seqs"] == 4
+    llm.generate.assert_called_once_with(["one", "two"], module.SamplingParams.return_value, use_tqdm=False)
+    assert stats["tokens_per_sec"] == 1.25
+    assert stats["wall_time_s"] == 4 and stats["generated_tokens"] == 5
+    assert stats["mean_latency_s"] == 2 and stats["mean_request_latency_s"] == 3
+    assert stats["latency_kind"] == "amortized_batch_wall_time_per_prompt"
+    assert stats["config"] == "baseline_bs4"
+
+
+def test_warmup_excluded_from_timing_and_acceptance(fake_vllm, monkeypatch):
+    config, _, llm = fake_vllm
+    config.update(batch_size=2, warmup_requests=2, draft_model="draft", num_speculative_tokens=2)
+    measured = [call[0] for call in llm.generate.side_effect]
+    llm.generate.side_effect = [[], measured]
+    llm.get_metrics.side_effect = [counters(100, 200, 150), counters(104, 208, 156)]
+    monkeypatch.setattr(generate, "perf_counter", Mock(side_effect=[10.0, 14.0]))
+    _, stats = generate.run_generation(["one", "two"], config)
+    assert stats["generated_tokens"] == 5 and stats["tokens_per_sec"] == 1.25
+    assert stats["mean_acceptance_length"] == 2.5 and stats["acceptance_rate"] == 0.75
+    assert [call[0] for call in llm.method_calls] == [
+        "generate", "reset_prefix_cache", "get_metrics", "generate", "get_metrics"]
+
+
+@pytest.mark.parametrize("value", [0, -1, True, 1.5])
+def test_invalid_batch_size_rejected_before_engine(fake_vllm, value):
+    config, module, _ = fake_vllm
+    with pytest.raises(ValueError, match="batch_size"):
+        generate.run_generation(["one"], dict(config, batch_size=value))
+    module.LLM.assert_not_called()

@@ -61,3 +61,15 @@ def test_check_uses_batch_invariance_without_changing_benchmark_environment(monk
     monkeypatch.setattr(run, "check_correctness", compare)
     assert run.main(["check"]) == 0
     assert os.environ.get("VLLM_BATCH_INVARIANT") == original
+
+
+def test_sweep_dispatches_its_config_without_starting_generation(tmp_path, monkeypatch):
+    from src import sweep
+    (tmp_path / "config").mkdir()
+    config = {"output_dir": "results/sweep"}
+    (tmp_path / "config/sweep.json").write_text(json.dumps(config))
+    monkeypatch.setattr(run, "ROOT", tmp_path)
+    operation = Mock(return_value=0)
+    monkeypatch.setattr(sweep, "run_sweep", operation)
+    assert run.main(["sweep"]) == 0
+    operation.assert_called_once_with(config, tmp_path)

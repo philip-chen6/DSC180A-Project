@@ -1,0 +1,19 @@
+{
+  "target_model": "Qwen/Qwen2.5-3B-Instruct",
+  "draft_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "draft_sample_method": "probabilistic",
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "max_tokens": 512,
+  "n_prompts": 200,
+  "seed": 0,
+  "batch_sizes": [1, 4, 8, 16, 32],
+  "draft_lengths": [2, 5],
+  "max_model_len": 1024,
+  "gpu_memory_utilization": 0.7,
+  "max_num_batched_tokens": 2048,
+  "enable_prefix_caching": true,
+  "enforce_eager": false,
+  "warmup_tokens": 64,
+  "output_dir": "results/batch_sweep"
+}

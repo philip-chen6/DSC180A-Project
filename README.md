@@ -451,6 +451,41 @@ plot_comparison(str(plot_input), str(output / 'recommended-comparison-200.png'))
 PY
 ```
 
+## Batch-concurrency sweep
+
+`python run.py sweep` uses `config/sweep.json` to compare maximum sequence
+concurrency 1, 4, 8, 16, and 32 with baseline and sampled drafts of length 2
+and 5. It uses the 3B/0.5B BF16 pair, temperature 1, top_p 1, optimized
+execution, 200 fixed GSM8K test questions, seed 0, and 512 output tokens.
+The shared starting resource limits are a 1,024-token context, 0.7 GPU memory
+budget, and 2,048 scheduled tokens per iteration. The longest formatted prompt
+plus 512 output tokens is checked before any GPU run.
+
+`batch_size` defaults to 1, preserving one blocking call per prompt. Values
+above 1 set `max_num_seqs=batch_size` and submit the entire prompt set to one
+`LLM.generate` call. This measures continuous batching with a concurrency cap,
+including the final draining requests, rather than equally sized static chunks.
+Each sweep arm first warms the engine on one synthetic request per concurrent
+sequence, up to 64 tokens, clears the prefix cache, then snapshots acceptance
+counters. Warmup time/tokens are excluded. Historical configs still default to
+no separate benchmark warmup, so their timings remain a separate profile.
+
+Results record `batch_size`, total measured `wall_time_s`, `generated_tokens`,
+and the label (`baseline_bs16`, `specdec_g2_bs16`, etc.). For batched calls,
+`mean_latency_s` is amortized wall time per prompt; it is not mean response
+latency. `latency_kind` makes that distinction explicit. Where vLLM provides
+arrival/finish timestamps, `mean_request_latency_s` separately includes the
+queueing delay of submitting all prompts at once.
+
+Each run writes its config, exact answers, log, and metrics independently under
+`results/batch_sweep/<label>/`. Completed archives are validated and reused on
+resume; changed source/settings require a fresh output directory. Actual GPU
+memory failures are reported as skipped cases; other failures abort with all
+completed archives retained. `summary.json` records matching baseline ratios,
+and `comparison.png` plots throughput and speedup versus concurrency with a
+dashed 1.0x reference. The 98 CPU tests cover batching, warmup exclusion,
+failure isolation, resume validation, and matched comparison arithmetic.
+
 ## Running each target
 
 ```bash
@@ -468,9 +503,10 @@ python run.py check       # compare greedy baseline/specdec outputs on a GPU
 python run.py train       # GRPO + LoRA on GSM8K train, saving adapter checkpoints
 python run.py draftcost   # time target and candidate drafts in vLLM -> cost ratio c
 python run.py acceptance  # draft acceptance vs. GRPO step for each draft variant
+python run.py sweep       # sampled baseline/specdec throughput vs concurrency
 ```
 
-The last three targets belong to the self-speculative RL study described in
+The `train`, `draftcost`, and `acceptance` targets belong to the self-speculative RL study described in
 [Quantized self-speculative draft](#quantized-self-speculative-draft-for-lora-rl).
 
 Use `--config <path>` with a generation target, `eval`, or `check` to select

@@ -123,3 +123,13 @@ distinctions, reference provenance, and limitations; copied plots were checked
 against their original file hashes. Larger raw completion archives and logs
 remain local under the existing ignore rules.
 
+At Philip's direction, Codex added a controlled batch-concurrency experiment
+before beginning RL training. It extended generation with an optional queued
+batch path, explicit warmup exclusion, concurrency and token/wall-time fields,
+and a distinction between amortized service time and request response latency.
+New experiment helpers preserve each mode independently, validate saved
+rewards/settings on resume, and skip only actual memory failures. The sweep
+compares baseline against draft lengths 2 and 5 at concurrency 1, 4, 8, 16,
+and 32 with real-data throughput/speedup plots. All 98 CPU tests passed before
+GPU preflight. No teammate-owned data, reward, or metrics logic changed.
+

@@ -71,12 +71,19 @@ def run_generation(prompts: list[str], config: dict) -> tuple[list[str], dict]:
 
     Set config from the presence of draft_model, appending _sample when
     temperature is positive, and set n_prompts from the
-    actual prompt count. Run one prompt per blocking LLM.generate call.
+    actual prompt count. batch_size defaults to 1 and keeps one blocking
+    LLM.generate call per prompt. With batch_size > 1, queue the entire prompt
+    set in one call and cap concurrent sequences at batch_size. The result's
+    mean_latency_s is then amortized batch wall time per prompt, not request
+    latency; mean_request_latency_s reports arrival-to-finish metrics when
+    supplied by vLLM (including queueing).
     Each latency measures wall time around that call, including tokenization,
     prefill, decoding, and output processing, but excluding model initialization
     and metric reads. Throughput is output token count divided by the sum of
     those latencies: concurrency one, not batched rollout throughput. There is
-    no separate warmup; any first-call overhead is included in both modes.
+    no separate warmup by default, preserving historical runs. Set
+    warmup_requests > 0 to warm the engine on synthetic prompts, clear its
+    prefix cache, and exclude that work from timing and acceptance counters.
 
     Print the installed vLLM version and the actual get_metrics() counter
     names. Use before/after counter deltas for this run. Mean acceptance length
@@ -91,6 +98,12 @@ def run_generation(prompts: list[str], config: dict) -> tuple[list[str], dict]:
     """
     if not prompts:
         raise ValueError("run_generation requires at least one prompt.")
+    batch_size = config.get("batch_size", 1)
+    warmup_requests = config.get("warmup_requests", 0)
+    for name, value, minimum in (("batch_size", batch_size, 1),
+                                  ("warmup_requests", warmup_requests, 0)):
+        if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+            raise ValueError(f"{name} must be an integer >= {minimum}")
 
     import vllm
     from vllm import LLM, SamplingParams
@@ -105,9 +118,11 @@ def run_generation(prompts: list[str], config: dict) -> tuple[list[str], dict]:
         "disable_log_stats": False,
     }
     for option in ("gpu_memory_utilization", "max_model_len", "max_num_seqs", "enforce_eager",
-                   "quantization"):
+                   "quantization", "max_num_batched_tokens", "enable_prefix_caching"):
         if option in config:
             llm_args[option] = config[option]
+    if batch_size > 1:
+        llm_args["max_num_seqs"] = batch_size
     if speculative:
         llm_args["speculative_config"] = {
             "model": config["draft_model"],
@@ -145,19 +160,36 @@ def run_generation(prompts: list[str], config: dict) -> tuple[list[str], dict]:
         seed=config["seed"],
         n=1,
     )
+    if warmup_requests:
+        warmup = SamplingParams(temperature=config["temperature"], top_p=config.get("top_p", 1.0),
+                                max_tokens=config.get("warmup_tokens", 64), seed=config["seed"] + 1, n=1)
+        warmup_prompts = [f"List the integers from {i + 1} to {i + 101}, separated by spaces."
+                          for i in range(warmup_requests)]
+        print(f"Warmup: {warmup_requests} requests; excluded from timing and acceptance.", flush=True)
+        llm.generate(warmup_prompts, warmup, **generate_kwargs)
+        llm.reset_prefix_cache()
     before = _spec_counters(llm) if speculative else {}
     completions = []
     latencies = []
     output_lengths = []
-    for index, prompt in enumerate(prompts, start=1):
+    request_latencies = []
+    groups = [[prompt] for prompt in prompts] if batch_size == 1 else [prompts]
+    for group in groups:
         start = perf_counter()
-        outputs = llm.generate([prompt], sampling, **generate_kwargs)
+        outputs = llm.generate(group, sampling, **generate_kwargs)
         latencies.append(perf_counter() - start)
-        if len(outputs) != 1 or len(outputs[0].outputs) != 1:
+        if len(outputs) != len(group) or any(len(output.outputs) != 1 for output in outputs):
             raise RuntimeError("Expected exactly one completion per prompt.")
-        completion = outputs[0].outputs[0]
-        completions.append(completion.text)
-        output_lengths.append(len(completion.token_ids))
+        for output in outputs:
+            completion = output.outputs[0]
+            completions.append(completion.text)
+            output_lengths.append(len(completion.token_ids))
+            metrics = getattr(output, "metrics", None)
+            arrival = getattr(metrics, "arrival_time", None)
+            finished = getattr(metrics, "finished_time", None)
+            if arrival is not None and finished is not None:
+                request_latencies.append(finished - arrival)
+        index = len(completions)
         if index % 10 == 0 or index == len(prompts):
             print(f"Generation progress: {index}/{len(prompts)} prompts", flush=True)
 
@@ -187,6 +219,7 @@ def run_generation(prompts: list[str], config: dict) -> tuple[list[str], dict]:
     label = "specdec" if speculative else "baseline"
     if config["temperature"] > 0:
         label += "_sample"
+    label = config.get("label", label)
     stats = {
         "config": label,
         "n_prompts": len(prompts),
@@ -196,5 +229,12 @@ def run_generation(prompts: list[str], config: dict) -> tuple[list[str], dict]:
         "mean_acceptance_length": mean_acceptance_length,
         "acceptance_rate": acceptance_rate,
         "accuracy": None,
+        "batch_size": batch_size,
+        "warmup_requests": warmup_requests,
+        "wall_time_s": elapsed,
+        "generated_tokens": sum(output_lengths),
+        "latency_kind": "mean_single_request_wall_time" if batch_size == 1 else "amortized_batch_wall_time_per_prompt",
+        "mean_request_latency_s": (sum(request_latencies) / len(request_latencies)
+                                   if len(request_latencies) == len(prompts) else None),
     }
     return completions, stats
