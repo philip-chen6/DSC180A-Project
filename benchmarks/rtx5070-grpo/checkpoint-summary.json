@@ -57,15 +57,27 @@
       "acceptance_rate": 0.8161667269003734,
       "baseline_accuracy": 0.83,
       "specdec_accuracy": 0.82
+    },
+    {
+      "step": 100,
+      "baseline_tokens_per_sec": 84.66684844354727,
+      "specdec_tokens_per_sec": 128.9003007319088,
+      "speedup": 1.5224412281963555,
+      "mean_acceptance_length": 2.6240925310692753,
+      "acceptance_rate": 0.8120462655346377,
+      "baseline_accuracy": 0.8,
+      "specdec_accuracy": 0.79
     }
   ],
   "cleaned_merged_models": [],
   "initial_free_disk_gib": 120.10809707641602,
+  "final_free_disk_gib": 102.33392333984375,
+  "status": "complete",
   "completed_steps": [
     0,
     25,
     50,
-    75
-  ],
-  "status": "partial"
+    75,
+    100
+  ]
 }

@@ -190,3 +190,19 @@ native training summary. Mean rollout reward was 0.865, mean rollout KL was
 reached the output cap. These describe training rollouts, not held-out policy
 improvement. No monotonic reward or acceptance trend is assumed in the report.
 
+All ten held-out checkpoint arms completed. Codex's final export independently
+recomputed every accuracy, checked prompt alignment and source/package
+provenance, confirmed BF16 optimized execution and warmup exclusion, verified
+all frozen-reference and draft hashes, and repeated the exact step-zero weight
+comparison. No checkpoint or merged-model cleanup was needed (102.3 GiB free).
+All measured checkpoint/combined figures were inspected. The completed report
+and versioned JSON/plots are in `benchmarks/rtx5070-grpo/`.
+
+Acceptance was 80.51%, 80.08%, 80.71%, 81.62%, and 81.20% at steps
+0/25/50/75/100, while speedup stayed 1.48x-1.52x. This short KL-regularized LoRA
+run did not produce draft staleness. The report treats noisy reward and
+single-seed accuracy/timing differences cautiously; it does not claim absence
+of staleness under arbitrary policy shifts or acceleration inside RL training.
+Philip requested local commits and explicitly deferred pushing; no push was
+performed. No teammate-owned data, reward, or metrics logic was modified.
+

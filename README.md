@@ -37,8 +37,11 @@ The earlier full results used batch invariance and greedy proposals.
 A new 200-question concurrency sweep completed all 15 cases: two-token sampled
 speedup fell from 1.465x at concurrency 1 to 1.111x at 32 while acceptance stayed
 near 80%. The 3B BF16 LoRA GRPO five-step smoke and fresh 100-step run passed.
-All five requested adapters are saved; fixed-draft checkpoint evaluation is
-now underway.
+All five requested adapters and ten held-out checkpoint benchmarks completed.
+Draft acceptance stayed at 80.08%-81.62% and sampled speedup at 1.48x-1.52x:
+this short, regularized LoRA run did not produce the expected draft staleness.
+The [completed study report](benchmarks/rtx5070-grpo/README.md) includes the
+combined figure, exact tables, reproduction commands, and limits.
 
 The compact [benchmark summary](benchmarks/rtx5070-gsm8k/summary.json),
 [draft-length sweep plot](benchmarks/rtx5070-gsm8k/draft-length-sweep-20.png),
@@ -352,7 +355,7 @@ Artifacts are in `results/target3b_sample_optimized/`: `baseline-200.json`,
 `comparison-200.png`. The plot uses a frozen input derived from the real
 results history. Package pins and model revisions are unchanged from the
 tested 3B setup. These remain fixed-policy inference measurements at
-concurrency one; RL training and batched rollouts remain future work.
+concurrency one. The later batch and GRPO sections below extend these controls.
 
 ### Sampled draft-length sweep
 
@@ -492,7 +495,7 @@ resume; changed source/settings require a fresh output directory. Actual GPU
 memory failures are reported as skipped cases; other failures abort with all
 completed archives retained. `summary.json` records matching baseline ratios,
 and `comparison.png` plots throughput and speedup versus concurrency with a
-dashed 1.0x reference. The 98 CPU tests cover batching, warmup exclusion,
+dashed 1.0x reference. The CPU tests cover batching, warmup exclusion,
 failure isolation, resume validation, and matched comparison arithmetic.
 
 The restored-context GPU preflight passed with eight questions at concurrency
@@ -500,7 +503,8 @@ The restored-context GPU preflight passed with eight questions at concurrency
 also completed. No memory skips were needed. Because only eight measured
 questions were queued, this is a functional/resource check rather than the
 final scaling measurement; the full sweep queues 200. Prepared GRPO reward,
-checkpoint, and merge-path contracts bring the CPU suite to 104 passing tests.
+checkpoint, and merge-path contracts plus CLI dispatch bring the suite to
+107 passing tests.
 
 All 15 full cases completed without memory skips. The longest input was 192
 tokens (704 including the output allowance). These fresh controls use explicit
@@ -550,15 +554,15 @@ the unchanged 0.5B draft and two proposal tokens. It records matched speedup,
 acceptance, and accuracy, and checks draft weight hashes before/after.
 Merge directories are ignored, constrained to `models/`, and only completed
 merges can be reclaimed if disk space is tight. Reward and checkpoint curves
-are saved beside the JSON summaries. A real training/merge smoke test precedes
-the full experiment.
+are saved beside the JSON summaries. The five-step training smoke passed
+before full training; a full-size trained-adapter CPU merge also passed.
 
 The real five-step 3B smoke passed: 93.1 seconds including save overhead,
 13.17-second steady median steps, peak PyTorch allocation 6.65 GiB and reserve
 6.91 GiB. Three steps had nonzero gradients and the final adapter hash differs
 from step zero. The initial 100-step estimate is about 22 minutes of step time,
 with answer-length and checkpoint overhead variation. No fallback or
-quantization was needed. Full-run measurements will supersede this estimate.
+quantization was needed. The completed full-run measurements follow.
 
 The fresh full run completed all 100 steps in **1,486.1 seconds (24m46s)**,
 with a 13.68-second steady median. Peak PyTorch allocation was **6.72 GiB**
@@ -566,8 +570,7 @@ with a 13.68-second steady median. Peak PyTorch allocation was **6.72 GiB**
 75, and 100 are saved with the trained adapter and frozen reference; nonzero
 steps also have optimizer/trainer state. The final adapter hash differs from
 step zero. Every stored tensor in the merged step-zero model was checked
-against the original base: all 434 tensors matched exactly. Held-out
-checkpoint measurements are the next stage, not yet a completed finding.
+against the original base: all 434 tensors matched exactly.
 
 The measured [training summary](benchmarks/rtx5070-grpo/training-summary.json),
 [reward curve](benchmarks/rtx5070-grpo/reward.png), and
@@ -578,11 +581,40 @@ Mean rollout reward was 0.865; 79% of prompt groups had identical rewards, and
 within-group reward variation limit what the training reward curve establishes.
 Held-out checkpoint accuracy is evaluated separately.
 
+All five checkpoints completed baseline and speculative evaluation on the
+same 100 test questions, with no training/test question overlap. Both the
+fixed draft weights and frozen training reference were hash-verified unchanged.
+
+| Step | Baseline tok/s | Specdec tok/s | Speedup | Acceptance length | Acceptance rate | Accuracy baseline / specdec |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 84.65 | 125.35 | 1.481x | 2.610 | 80.51% | 78% / 84% |
+| 25 | 84.66 | 128.06 | 1.513x | 2.602 | 80.08% | 80% / 86% |
+| 50 | 84.53 | 127.61 | 1.510x | 2.614 | 80.71% | 79% / 85% |
+| 75 | 84.49 | 128.62 | 1.522x | 2.632 | 81.62% | 83% / 82% |
+| 100 | 84.67 | 128.90 | 1.522x | 2.624 | 81.20% | 80% / 79% |
+
+Acceptance length includes the correction/bonus token. The observed result is
+stable draft compatibility under this short run, with a 0.69 percentage-point
+acceptance increase from step 0 to 100. It does not establish that fixed drafts
+remain compatible after arbitrary policy shifts. One seed and one answer per
+test question do not establish small accuracy or timing improvements. The
+training subset contains 1,024 questions, but 100 steps use only 100 prompt
+groups, four rollouts each. No speculative decoding ran inside training.
+
+![Completed batch and GRPO study](benchmarks/rtx5070-grpo/study-overview.png)
+
+The [full audited summary](benchmarks/rtx5070-grpo/summary.json) preserves
+per-run stats, per-step rewards, source/package provenance, and weight/archive
+hashes. `scripts/export-grpo-results.py` checks the local raw archives and
+recreates these versioned figures. All models/adapters were retained with
+102.3 GiB disk space free after evaluation; no cleanup was needed.
+
 ```bash
 python run.py train_grpo --config config/grpo_smoke.json
 python run.py staleness --config config/staleness_smoke.json
 python run.py train_grpo
 python run.py staleness
+OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 python scripts/export-grpo-results.py
 ```
 
 ## Running each target
@@ -603,6 +635,8 @@ python run.py train       # GRPO + LoRA on GSM8K train, saving adapter checkpoin
 python run.py draftcost   # time target and candidate drafts in vLLM -> cost ratio c
 python run.py acceptance  # draft acceptance vs. GRPO step for each draft variant
 python run.py sweep       # sampled baseline/specdec throughput vs concurrency
+python run.py train_grpo  # BF16 LoRA GRPO; saves adapters and reward curve
+python run.py staleness   # fixed-draft benchmark of saved policy checkpoints
 ```
 
 The `train`, `draftcost`, and `acceptance` targets belong to the self-speculative RL study described in
@@ -1147,8 +1181,10 @@ An earlier checkpoint reported incorrect credits from reward extraction. The
 current scorer remains a decimal-only heuristic and does not interpret
 fractions. Saved completions and numeric sanity checks support the reported
 scores, but they do not prove the parser handles every possible response.
-The GPU tables above are measured inference benchmarks; RL training and policy
-drift experiments remain future work.
+The GPU tables above are measured inference benchmarks. A real 100-step GRPO
+run and post-training checkpoint evaluation also completed; speculative
+decoding has not been used inside training. Multi-seed trials and larger policy
+shifts remain future experiments.
 
 ## Human and AI Contributions
 
