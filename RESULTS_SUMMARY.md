@@ -31,11 +31,13 @@ other engine settings. They do not form one controlled ablation.
 - Two-token speculation accelerated sampled 3B inference at every tested cap. Its relative gain shrank with concurrency even though acceptance stayed near 80%.
 - The short 3B LoRA run finished with fixed-draft acceptance of 81.20%, versus 80.51% at step zero. The measured regime showed no sustained drop.
 - At the final 3B checkpoint, mean policy KL was 0.00360 nats and TV was 1.24% over the sampled completion positions. The summed scaled LoRA update norm was 0.0394% of the corresponding base-weight norm. [Drift audit](benchmarks/rtx5070-grpo-drift/drift-3b.json)
+- Standalone draft time per token relative to the 1.5B BF16 target was 0.516× for AWQ, 0.528× for GPTQ, and 0.416× for the 0.5B draft. Both quantized candidates ran with Marlin. [Draft cost audit](benchmarks/rtx5070-grpo-drift/draft-cost.json)
 
 ## Claims we cannot make
 
 - The single-seed accuracy differences establish an accuracy gain or loss. The speculative rejection sampler targets the same distribution, and a finite sample of answers can yield different scores.
 - The decoding ratios are end-to-end RL training speedups. The benchmark measures generation on saved policies, and training used ordinary rollout generation.
+- Standalone timing isolates the exact incremental cost of a draft inside a speculative engine. It includes prefill and the cost run used unadapted models.
 - Stability over the short 3B run establishes stability after much larger policy shifts.
 
 ## Open questions for the next proposal

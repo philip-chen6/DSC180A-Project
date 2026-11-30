@@ -45,3 +45,31 @@ python scripts/audit-drift-study.py drift-3b
 The first attempt discovered step zero twice, once as the unadapted reference
 and once as a saved adapter directory. Checkpoint discovery now keeps a single
 unadapted control. The valid step-zero measurement was retained.
+
+## Standalone draft cost
+
+The same 20 held-out questions were timed serially at temperature one with
+an excluded warmup and a 0.55 GPU memory budget. The target and every draft
+ran in separate processes. This comparison uses the unadapted models.
+
+| Model | Runtime dtype | Kernel | Tokens/sec | Draft cost ratio |
+| --- | --- | --- | ---: | ---: |
+| Qwen2.5-1.5B-Instruct | BF16 | Dense | 156.75 | — |
+| Qwen2.5-1.5B-Instruct AWQ | FP16 | Marlin | 304.06 | 0.5155 |
+| Qwen2.5-1.5B-Instruct GPTQ-Int4 | FP16 | Marlin | 296.68 | 0.5283 |
+| Qwen2.5-0.5B-Instruct | BF16 | Dense | 377.19 | 0.4156 |
+
+All candidates ran on SM120. The vLLM logs show FP16 activations and Marlin
+for both quantized variants. Each cost ratio divides target throughput by
+draft throughput. Because these timings include prefill and exclude policy
+LoRA overhead, they are proxies for draft cost under speculation. Comparing
+these ratios with teacher-forced acceptance yields a speedup prediction.
+Actual speculative speedup requires an end-to-end run.
+
+```bash
+python run.py draftcost --config config/selfspec_cost_base.json
+python scripts/audit-drift-study.py cost
+```
+
+[Draft cost audit](draft-cost.json) contains the exact settings, measured
+counts and times, runtime precision, kernel, and log hashes.

@@ -1,0 +1,128 @@
+{
+  "config": {
+    "target": {
+      "target_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "temperature": 1.0,
+      "top_p": 1.0,
+      "max_tokens": 512,
+      "n_prompts": 20,
+      "seed": 0,
+      "gpu_memory_utilization": 0.55,
+      "max_model_len": 2048,
+      "max_num_seqs": 1,
+      "warmup_requests": 1,
+      "max_lora_rank": 16
+    },
+    "lora_adapter": null,
+    "drafts": {
+      "awq4": {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct-AWQ"
+      },
+      "gptq4": {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct-GPTQ-Int4"
+      },
+      "qwen0.5b": {
+        "model": "Qwen/Qwen2.5-0.5B-Instruct"
+      }
+    },
+    "results_path": "results/grpo-drift-cost/draft_cost.json"
+  },
+  "stats": {
+    "target": {
+      "config": "baseline_sample",
+      "n_prompts": 20,
+      "tokens_per_sec": 156.7525668382644,
+      "mean_latency_s": 1.0963137858999972,
+      "mean_output_len": 171.85,
+      "mean_acceptance_length": null,
+      "acceptance_rate": null,
+      "accuracy": null,
+      "batch_size": 1,
+      "warmup_requests": 1,
+      "wall_time_s": 21.926275717999943,
+      "generated_tokens": 3437,
+      "latency_kind": "mean_single_request_wall_time",
+      "mean_request_latency_s": null
+    },
+    "awq4": {
+      "config": "baseline_sample",
+      "n_prompts": 20,
+      "tokens_per_sec": 304.0585111921157,
+      "mean_latency_s": 0.46833091250001646,
+      "mean_output_len": 142.4,
+      "mean_acceptance_length": null,
+      "acceptance_rate": null,
+      "accuracy": null,
+      "batch_size": 1,
+      "warmup_requests": 1,
+      "wall_time_s": 9.366618250000329,
+      "generated_tokens": 2848,
+      "latency_kind": "mean_single_request_wall_time",
+      "mean_request_latency_s": null
+    },
+    "gptq4": {
+      "config": "baseline_sample",
+      "n_prompts": 20,
+      "tokens_per_sec": 296.68476880817303,
+      "mean_latency_s": 0.6046822043500129,
+      "mean_output_len": 179.4,
+      "mean_acceptance_length": null,
+      "acceptance_rate": null,
+      "accuracy": null,
+      "batch_size": 1,
+      "warmup_requests": 1,
+      "wall_time_s": 12.093644087000257,
+      "generated_tokens": 3588,
+      "latency_kind": "mean_single_request_wall_time",
+      "mean_request_latency_s": null
+    },
+    "qwen0.5b": {
+      "config": "baseline_sample",
+      "n_prompts": 20,
+      "tokens_per_sec": 377.18953705762686,
+      "mean_latency_s": 0.3727568932499821,
+      "mean_output_len": 140.6,
+      "mean_acceptance_length": null,
+      "acceptance_rate": null,
+      "accuracy": null,
+      "batch_size": 1,
+      "warmup_requests": 1,
+      "wall_time_s": 7.455137864999642,
+      "generated_tokens": 2812,
+      "latency_kind": "mean_single_request_wall_time",
+      "mean_request_latency_s": null
+    }
+  },
+  "cost_ratio": {
+    "awq4": 0.5155342181466586,
+    "gptq4": 0.5283471998510839,
+    "qwen0.5b": 0.41558036858884506
+  },
+  "failures": {},
+  "runtimes": {
+    "target": {
+      "dtype": "bfloat16",
+      "quantization": "None",
+      "marlin": false,
+      "log_sha256": "9c7f36da7bd0107b4e6f2d4a08102cdef15e1b66f76e3c72ed1bc8d7b37a8a68"
+    },
+    "awq4": {
+      "dtype": "float16",
+      "quantization": "auto_awq",
+      "marlin": true,
+      "log_sha256": "f9b964c4b9242b7fefe4dbca5b8bc1bafd2eed4d5a6d61aeb20b2ca7a7dd8faf"
+    },
+    "gptq4": {
+      "dtype": "float16",
+      "quantization": "auto_gptq",
+      "marlin": true,
+      "log_sha256": "d9cb7831f6090bcbfe8465e37748cf2dcaae31210ac844cb2d05814849d7ad83"
+    },
+    "qwen0.5b": {
+      "dtype": "bfloat16",
+      "quantization": "None",
+      "marlin": false,
+      "log_sha256": "3739b7f3a45ff947a5e0bc8eaf76ad02f541a34b6d850cbcbb10c34e748f6ba2"
+    }
+  }
+}

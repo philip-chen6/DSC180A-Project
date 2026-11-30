@@ -5,6 +5,7 @@ from collections import Counter
 import json
 import math
 from pathlib import Path
+import re
 import shutil
 import statistics
 import sys
@@ -56,6 +57,7 @@ def audit_cost():
     summary = read_json(root / "draft_cost.json")
     assert set(summary["stats"]) | set(summary["failures"]) == {"target", *summary["config"]["drafts"]}
     shared_examples = None
+    runtimes = {}
     for name, stats in summary["stats"].items():
         record = read_json(root / f"draft_cost/{name}/outputs.json")
         assert stats == record["stats"]
@@ -66,13 +68,22 @@ def audit_cost():
         assert examples == shared_examples
         if name != "target":
             assert math.isclose(summary["cost_ratio"][name], summary["stats"]["target"]["tokens_per_sec"] / stats["tokens_per_sec"])
+        log = root / f"draft_cost/{name}/stdout.log"
+        lines = log.read_text().splitlines()
+        engine = next(line for line in lines if "Initializing a V1 LLM engine" in line)
+        runtimes[name] = {
+            "dtype": re.search(r"dtype=torch\.(\w+)", engine).group(1),
+            "quantization": re.search(r", quantization=(\w+)", engine).group(1),
+            "marlin": any("Using MarlinLinearKernel" in line for line in lines),
+            "log_sha256": file_hash(log),
+        }
     for failure in summary["failures"].values():
         path = ROOT / failure["log"]
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         failure["error_lines"] = [line.strip() for line in lines
                                   if any(key in line for key in ("Error:", "Exception:", "HTTPError"))][-12:]
         failure["log_sha256"] = file_hash(path)
-    write_json(DESTINATION / "draft-cost.json", summary)
+    write_json(DESTINATION / "draft-cost.json", dict(summary, runtimes=runtimes))
 
 
 def audit_filter():
