@@ -1,0 +1,47 @@
+# Policy drift and fixed-draft acceptance
+
+Runs use the locked RTX 5070 WSL2 environment in the [setup guide](../../README.md).
+The first phase reuses the five 3B BF16 LoRA checkpoints from the
+[earlier GRPO study](../rtx5070-grpo/README.md). Later phases use a separately
+trained 1.5B policy and compare fixed, refreshed, and live-adapter drafts.
+
+## 3B checkpoint drift
+
+Room in VRAM came from loading one BF16 base and switching the adapter off for
+the reference pass. For each checkpoint we sampled at temperature one on the
+same held-out questions, then teacher-forced each completion through both
+policies. KL and TV use the full vocabulary and are averaged over completion
+tokens, including generated EOS. The norm column divides summed Frobenius
+norms of scaled LoRA updates by summed norms of the corresponding base
+matrices. The acceptance column comes from the separate earlier vLLM
+checkpoint benchmark.
+
+| Step | Tokens scored | KL (nats) | Total variation | Sum of unscaled BA norms | Relative scaled update | Fixed-draft acceptance |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 10,075 | 0 | 0% | 0 | 0% | 80.51% |
+| 25 | 10,650 | 0.002786 | 1.110% | 2.668 | 0.02950% | 80.08% |
+| 50 | 9,969 | 0.003801 | 1.329% | 3.359 | 0.03714% | 80.71% |
+| 75 | 10,221 | 0.003433 | 1.223% | 3.518 | 0.03890% | 81.62% |
+| 100 | 10,534 | 0.003596 | 1.239% | 3.567 | 0.03944% | 81.20% |
+
+![3B policy drift alongside fixed-draft acceptance](drift-3b.png)
+
+The short run changed the adapter and policy distribution. The observed
+distributions remain close on these rollout prefixes, which explains why
+this is a limited test of draft staleness. KL varies with the sampled
+contexts, and the checkpoint estimates are not a monotonic series.
+
+[Audited 3B results](drift-3b.json) include inference settings, exact
+archive hashes, and per-step TRL reward mean, reward standard deviation,
+zero-reward-variance fraction, and rollout KL.
+
+```bash
+source /home/philip/venvs/dsc180a-gpu/bin/activate
+source scripts/activate-gpu.sh
+python scripts/measure-policy-drift.py --config config/policy_drift_3b.json
+python scripts/audit-drift-study.py drift-3b
+```
+
+The first attempt discovered step zero twice, once as the unadapted reference
+and once as a saved adapter directory. Checkpoint discovery now keeps a single
+unadapted control. The valid step-zero measurement was retained.

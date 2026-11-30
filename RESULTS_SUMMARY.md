@@ -1,0 +1,45 @@
+# Speculative decoding results for the capstone report
+
+The RTX 5070 benchmarks compare Qwen2.5 policies on held-out GSM8K prompts.
+Throughput is generated output tokens divided by measured generation time.
+Every speedup uses the corresponding baseline for its own profile.
+
+| Measured comparison | Baseline tok/s | Speculative tok/s | Speedup | Source JSON |
+| --- | ---: | ---: | ---: | --- |
+| 1.5B greedy | 65.80 | 73.45 | 1.116× | [GPU inference summary](benchmarks/rtx5070-gsm8k/summary.json) |
+| 1.5B sampled, original profile | 69.43 | 56.51 | 0.814× | [GPU inference summary](benchmarks/rtx5070-gsm8k/summary.json) |
+| 3B greedy | 39.71 | 63.21 | 1.592× | [GPU inference summary](benchmarks/rtx5070-gsm8k/summary.json) |
+| 3B optimized sampling, two draft tokens | 81.60 | 118.87 | 1.457× | [GPU inference summary](benchmarks/rtx5070-gsm8k/summary.json) |
+| Warmed 3B sweep, concurrency one, two draft tokens | 85.14 | 124.76 | 1.465× | [Batch sweep](benchmarks/rtx5070-batch-sweep/summary.json) |
+| Warmed 3B sweep, concurrency 32, two draft tokens | 1908.57 | 2121.33 | 1.111× | [Batch sweep](benchmarks/rtx5070-batch-sweep/summary.json) |
+| 3B LoRA checkpoint zero, fixed draft | 84.65 | 125.35 | 1.481× | [3B checkpoint results](benchmarks/rtx5070-grpo/checkpoint-summary.json) |
+| 3B LoRA checkpoint 100, fixed draft | 84.67 | 128.90 | 1.522× | [3B checkpoint results](benchmarks/rtx5070-grpo/checkpoint-summary.json) |
+
+Use the warmed sweep's own controls when comparing concurrency. Historical
+profiles changed model size, proposal sampling, execution mode, warmup, or
+other engine settings. They do not form one controlled ablation.
+
+## Figures
+
+- [Batch sweep](benchmarks/rtx5070-batch-sweep/comparison.png) plots aggregate throughput and relative speedup by concurrency cap and draft length.
+- [3B checkpoint evaluation](benchmarks/rtx5070-grpo/comparison.png) plots acceptance, speedup, and numeric-answer accuracy after training.
+- [3B training reward](benchmarks/rtx5070-grpo/reward.png) shows noisy training rollouts and a moving average.
+- [3B exact policy drift](benchmarks/rtx5070-grpo-drift/drift-3b.png) plots KL, TV, LoRA norm, and fixed-draft acceptance across checkpoints.
+
+## Claims we can make
+
+- Two-token speculation accelerated sampled 3B inference at every tested cap. Its relative gain shrank with concurrency even though acceptance stayed near 80%.
+- The short 3B LoRA run finished with fixed-draft acceptance of 81.20%, versus 80.51% at step zero. The measured regime showed no sustained drop.
+- At the final 3B checkpoint, mean policy KL was 0.00360 nats and TV was 1.24% over the sampled completion positions. The summed scaled LoRA update norm was 0.0394% of the corresponding base-weight norm. [Drift audit](benchmarks/rtx5070-grpo-drift/drift-3b.json)
+
+## Claims we cannot make
+
+- The single-seed accuracy differences establish an accuracy gain or loss. The speculative rejection sampler targets the same distribution, and a finite sample of answers can yield different scores.
+- The decoding ratios are end-to-end RL training speedups. The benchmark measures generation on saved policies, and training used ordinary rollout generation.
+- Stability over the short 3B run establishes stability after much larger policy shifts.
+
+## Open questions for the next proposal
+
+- Does a quantized draft with the current LoRA adapter retain acceptance as the policy drifts?
+- Is the standalone draft cheap enough to overcome its verification and scheduling overhead?
+- Does vLLM apply the target adapter inside its speculative draft engine?
