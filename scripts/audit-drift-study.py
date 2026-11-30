@@ -1,0 +1,189 @@
+"""Audit completed experiment archives and publish compact statistics."""
+
+import argparse
+from collections import Counter
+import json
+import math
+from pathlib import Path
+import shutil
+import statistics
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.experiments import read_json, validate_archive, write_json
+from src.reward import reward
+from src.staleness import file_hash
+
+DESTINATION = ROOT / "benchmarks/rtx5070-grpo-drift"
+
+
+def audit_drift(directory, stem):
+    summary = read_json(directory / "summary.json")
+    config = summary["provenance"]["config"]
+    assert summary["complete"] and [row["step"] for row in summary["rows"]] == config["steps"]
+    assert all(summary["rows"][0][item] == 0 for item in ("mean_kl", "mean_tv", "sum_ba_frobenius"))
+    archived = {}
+    for row in summary["rows"]:
+        path = directory / f"step-{row['step']}.json"
+        archive = read_json(path)
+        assert archive["questions_sha256"] == summary["questions_sha256"]
+        per_sequence = archive["per_sequence"]
+        tokens = [len(seq) for seq in archive["completion_token_ids"]]
+        assert len(tokens) == row["n_sequences"] == config["n_prompts"]
+        assert tokens == [record["completion_tokens"] for record in per_sequence]
+        assert sum(tokens) == row["n_tokens"]
+        for metric in ("kl", "tv"):
+            expected = sum(sample[f"{metric}_sum"] for sample in per_sequence) / sum(tokens)
+            assert math.isclose(row[f"mean_{metric}"], expected, abs_tol=1e-12)
+            assert math.isfinite(expected) and expected >= -1e-7
+        assert row["mean_tv"] <= 1
+        if row["step"]:
+            layers = archive["norms"]["layers"]
+            adapter = ROOT / config["adapter_dir"] / f"checkpoint-{row['step']}" / "adapter_model.safetensors"
+            assert file_hash(adapter) == archive["adapter_sha256"]
+            assert math.isclose(sum(item["ba_frobenius"] for item in layers), row["sum_ba_frobenius"])
+            expected = sum(item["delta_frobenius"] for item in layers) / sum(item["base_frobenius"] for item in layers)
+            assert math.isclose(expected, row["relative_lora_update"])
+        archived[str(path.relative_to(ROOT))] = file_hash(path)
+    write_json(DESTINATION / f"{stem}.json", dict(summary, archive_sha256=archived))
+    shutil.copyfile(directory / "drift.png", DESTINATION / f"{stem}.png")
+
+
+def audit_cost():
+    root = ROOT / "results/grpo-drift-cost"
+    summary = read_json(root / "draft_cost.json")
+    assert set(summary["stats"]) | set(summary["failures"]) == {"target", *summary["config"]["drafts"]}
+    shared_examples = None
+    for name, stats in summary["stats"].items():
+        record = read_json(root / f"draft_cost/{name}/outputs.json")
+        assert stats == record["stats"]
+        assert math.isclose(stats["tokens_per_sec"], stats["generated_tokens"] / stats["wall_time_s"])
+        examples = [(row["question"], row["answer"]) for row in record["examples"]]
+        if shared_examples is None:
+            shared_examples = examples
+        assert examples == shared_examples
+        if name != "target":
+            assert math.isclose(summary["cost_ratio"][name], summary["stats"]["target"]["tokens_per_sec"] / stats["tokens_per_sec"])
+    for failure in summary["failures"].values():
+        path = ROOT / failure["log"]
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        failure["error_lines"] = [line.strip() for line in lines
+                                  if any(key in line for key in ("Error:", "Exception:", "HTTPError"))][-12:]
+        failure["log_sha256"] = file_hash(path)
+    write_json(DESTINATION / "draft-cost.json", summary)
+
+
+def audit_filter():
+    selection = read_json(ROOT / "data/gsm8k_train_mixed.json")
+    config = selection["config"]
+    directory = ROOT / config["archive_dir"]
+    assert selection["complete"] and selection["split"] == "train"
+    counts, ids, kept, total_tokens = Counter(), set(), {}, 0
+    n = config["num_generations"]
+    for path in sorted(directory.glob("chunk-*.json")):
+        for row in read_json(path)["records"]:
+            assert row["index"] not in ids and len(row["completions"]) == n
+            ids.add(row["index"])
+            scores = [reward(item["text"], row["answer"]) for item in row["completions"]]
+            assert scores == [item["reward"] for item in row["completions"]]
+            correct = int(sum(scores))
+            total_tokens += sum(item["tokens"] for item in row["completions"])
+            counts[str(correct)] += 1
+            if 0 < correct < n:
+                kept[row["index"]] = correct
+    assert len(ids) == config["n_candidates"] == selection["processed"]
+    assert total_tokens == selection["generated_tokens"] and counts == selection["reward_histogram"]
+    assert kept == {row["index"]: row["correct"] for row in selection["questions"]}
+    assert len(kept) == selection["retained"]
+    write_json(DESTINATION / "filter-summary.json",
+               {k: v for k, v in selection.items() if k != "questions"})
+
+
+def audit_training(directory, stem):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    out = read_json(directory / "summary.json")
+    points = [json.loads(line) for line in (directory / "metrics.jsonl").read_text().splitlines()]
+    traces = [{k: row[k] for k in ("step", "reward", "reward_std", "frac_reward_zero_std", "kl",
+                                  "grad_norm", "loss", "completions/clipped_ratio", "completions/mean_length")
+               if k in row} for row in points if "reward" in row]
+    count = out["config"]["max_steps"]
+    assert out["completed_steps"] == count
+    assert [item["step"] for item in traces] == list(range(1, count + 1))
+    assert all(0 <= item["reward"] <= 1 and 0 <= item["frac_reward_zero_std"] <= 1
+               and math.isfinite(item["grad_norm"]) and math.isfinite(item["loss"]) for item in traces)
+    assert out["adapter_sha256"]["0"] != out["adapter_sha256"][str(count)]
+    for step in out["checkpoint_steps"]:
+        root = ROOT / out["config"]["output_dir"] / f"checkpoint-{step}"
+        assert (root / "adapter_model.safetensors").is_file()
+        if step:
+            assert read_json(root / "trainer_state.json")["global_step"] == step
+    diagnostics = {"mean_reward": statistics.mean(row["reward"] for row in traces),
+                   "first_10_reward": statistics.mean(row["reward"] for row in traces[:10]),
+                   "last_10_reward": statistics.mean(row["reward"] for row in traces[-10:]),
+                   "mean_zero_variance_fraction": statistics.mean(row["frac_reward_zero_std"] for row in traces)}
+    write_json(DESTINATION / f"{stem}.json",
+               dict(out, diagnostics=diagnostics, metrics=traces,
+                    step_times=read_json(directory / "step-times.json")))
+    shutil.copyfile(directory / "reward.png", DESTINATION / f"{stem}-reward.png")
+    fig, axes = plt.subplots(2, 1, sharex=True, figsize=(9, 6))
+    steps = [entry["step"] for entry in traces]
+    for ax, key, label in zip(axes, ("reward", "frac_reward_zero_std"),
+                              ("Mean numeric reward", "Fraction with identical rewards"), strict=True):
+        values = [row[key] for row in traces]
+        ax.plot(steps, values, alpha=0.35, label="Per-step")
+        ax.plot(steps, [statistics.mean(values[max(0, i - 9):i + 1]) for i in range(len(values))],
+                label="10-step moving mean")
+        ax.set(ylabel=label, ylim=(-0.03, 1.03))
+        ax.legend()
+        ax.grid(alpha=0.2)
+    axes[-1].set_xlabel("Optimizer step")
+    fig.tight_layout()
+    fig.savefig(DESTINATION / f"{stem}-reward-and-signal.png", dpi=160)
+    plt.close(fig)
+    print(diagnostics)
+
+
+def audit_staleness():
+    directory = ROOT / "results/staleness-drift-1.5b"
+    summary = read_json(directory / "summary.json")
+    assert [row["step"] for row in summary["rows"]] == summary["steps"]
+    inputs = None
+    stats = {}
+    for row in summary["rows"]:
+        for mode in ("baseline", "specdec"):
+            case = directory / f"step-{row['step']}" / mode
+            record = validate_archive(read_json(case / "outputs.json"), read_json(case / "config.json"))
+            examples = [(entry["question"], entry["answer"]) for entry in record["examples"]]
+            if inputs is None:
+                inputs = examples
+            assert inputs == examples
+            assert row[f"{mode}_tokens_per_sec"] == record["stats"]["tokens_per_sec"]
+            assert row[f"{mode}_accuracy"] == record["stats"]["accuracy"]
+            stats[record["stats"]["config"]] = record["stats"]
+        assert math.isclose(row["speedup"], row["specdec_tokens_per_sec"] / row["baseline_tokens_per_sec"])
+    write_json(DESTINATION / "vllm-checkpoints.json", dict(summary, runs=stats))
+    shutil.copyfile(directory / "comparison.png", DESTINATION / "vllm-checkpoints.png")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("phase", choices=("drift-3b", "cost", "filter", "pilot", "train", "drift-1.5b", "staleness"))
+    parser.add_argument("--rate", choices=("5e-5", "1e-4"), default="5e-5")
+    args = parser.parse_args()
+    if args.phase.startswith("drift-"):
+        audit_drift(ROOT / "results" / args.phase.replace("drift-", "policy-drift-"), args.phase)
+    elif args.phase == "pilot":
+        audit_training(ROOT / f"results/grpo-drift-pilot-{args.rate}", f"pilot-{args.rate}")
+    elif args.phase == "train":
+        audit_training(ROOT / "results/grpo-drift-1.5b", "training")
+    else:
+        {"cost": audit_cost, "filter": audit_filter, "staleness": audit_staleness}[args.phase]()
+
+
+if __name__ == "__main__":
+    main()
