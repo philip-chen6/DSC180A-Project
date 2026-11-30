@@ -116,17 +116,28 @@ installed TRL vLLM weight-sync path, which can round the frozen BF16 weights.
 | Learning rate | Steps | First 10 mean reward | Last 10 mean reward | Identical-reward groups | Wall time | Peak allocated |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 5e-5 | 30 | 0.6813 | 0.6406 | 30.0% | 941.57 s | 4.12 GiB |
+| 1e-4 | 30 | 0.6813 | 0.6688 | 25.8% | 973.23 s | 4.12 GiB |
 
 The first pilot produced many more mixed groups than the earlier 3B run.
 Its closing online reward window did not improve over the opening window,
 which triggered the higher learning-rate pilot. The online reward windows
 use different training questions and serve as pilot diagnostics.
 
+The fresh full run uses 1e-4. The two pilots started from the same adapter
+hash and had equal first-window reward. The higher rate had a smaller reward
+decrease and fewer identical-reward groups. Its final-window rollout KL was
+0.02428 versus 0.01096 at the lower rate. Those diagnostics support the
+higher rate for the drift study. Neither pilot showed a rising online reward
+curve.
+
 ```bash
 python scripts/make-grpo-pilot.py 5e-5
 python run.py train_grpo --config .cache/gpu-validation/grpo-drift-pilot-5e-5.json
 python scripts/audit-drift-study.py pilot --rate 5e-5
+python scripts/make-grpo-pilot.py 1e-4
+python run.py train_grpo --config .cache/gpu-validation/grpo-drift-pilot-1e-4.json
+python scripts/audit-drift-study.py pilot --rate 1e-4
 ```
 
-[First pilot metrics](pilot-5e-5.json) and
-[reward and group variation figure](pilot-5e-5-reward-and-signal.png).
+[5e-5 metrics](pilot-5e-5.json) and [figure](pilot-5e-5-reward-and-signal.png).
+[1e-4 metrics](pilot-1e-4.json) and [figure](pilot-1e-4-reward-and-signal.png).
