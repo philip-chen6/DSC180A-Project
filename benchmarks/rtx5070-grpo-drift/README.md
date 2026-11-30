@@ -103,3 +103,30 @@ python scripts/make-grpo-pilot.py 5e-5
 
 [Filter summary](filter-summary.json) preserves the correctness histogram,
 model revision, measured token/time totals, and source provenance.
+
+## 1.5B GRPO pilots
+
+The pilots use the screened training rows and the pinned BF16 policy. Rank-16
+LoRA targets all attention and MLP projections. Four groups of eight sampled
+answers feed each optimizer step using microbatch size two and gradient
+accumulation of 16. The KL penalty coefficient is 0.04. Transformers generates
+the training rollouts. This avoids the in-place LoRA merge and unmerge in the
+installed TRL vLLM weight-sync path, which can round the frozen BF16 weights.
+
+| Learning rate | Steps | First 10 mean reward | Last 10 mean reward | Identical-reward groups | Wall time | Peak allocated |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5e-5 | 30 | 0.6813 | 0.6406 | 30.0% | 941.57 s | 4.12 GiB |
+
+The first pilot produced many more mixed groups than the earlier 3B run.
+Its closing online reward window did not improve over the opening window,
+which triggered the higher learning-rate pilot. The online reward windows
+use different training questions and serve as pilot diagnostics.
+
+```bash
+python scripts/make-grpo-pilot.py 5e-5
+python run.py train_grpo --config .cache/gpu-validation/grpo-drift-pilot-5e-5.json
+python scripts/audit-drift-study.py pilot --rate 5e-5
+```
+
+[First pilot metrics](pilot-5e-5.json) and
+[reward and group variation figure](pilot-5e-5-reward-and-signal.png).
