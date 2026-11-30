@@ -1,0 +1,67 @@
+{
+  "dataset": "openai/gsm8k",
+  "dataset_config": "main",
+  "split": "train",
+  "config": {
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "n_candidates": 1600,
+    "num_generations": 8,
+    "max_tokens": 512,
+    "temperature": 1.0,
+    "seed": 0,
+    "concurrency": 64,
+    "chunk_questions": 32,
+    "gpu_memory_utilization": 0.55,
+    "max_model_len": 2048,
+    "archive_dir": "results/grpo-drift-filter",
+    "output_file": "data/gsm8k_train_mixed.json"
+  },
+  "provenance": {
+    "config": {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "n_candidates": 1600,
+      "num_generations": 8,
+      "max_tokens": 512,
+      "temperature": 1.0,
+      "seed": 0,
+      "concurrency": 64,
+      "chunk_questions": 32,
+      "gpu_memory_utilization": 0.55,
+      "max_model_len": 2048,
+      "archive_dir": "results/grpo-drift-filter",
+      "output_file": "data/gsm8k_train_mixed.json"
+    },
+    "source_sha256": {
+      "scripts/filter-gsm8k-mixed.py": "efa14180eaae8fa8d65754e193026bf3c59ca20547be46e43870a98a9d318618",
+      "src/data.py": "207245eb18ce55dd752e4274d25976c049a0f79ec205ede220c1fc985ed90750",
+      "src/reward.py": "75c79de0e9b22e8693423ed67dc4767334c4b5f2710dea1faa3f5d6583eea6cd"
+    },
+    "packages": {
+      "torch": "2.13.0",
+      "vllm": "0.32.0",
+      "transformers": "5.19.0",
+      "datasets": "4.7.0",
+      "trl": "1.17.1",
+      "peft": "0.21.2"
+    },
+    "source_commit": "84da5288e10a330a8acbd6cf53fa30c147964afc"
+  },
+  "processed": 1600,
+  "retained": 1152,
+  "reward_histogram": {
+    "0": 99,
+    "1": 86,
+    "2": 98,
+    "3": 132,
+    "4": 129,
+    "5": 182,
+    "6": 240,
+    "7": 285,
+    "8": 349
+  },
+  "generation_wall_time_s": 397.687197683,
+  "generated_tokens": 2249701,
+  "complete": true
+}

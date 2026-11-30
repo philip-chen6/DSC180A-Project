@@ -73,3 +73,29 @@ python scripts/audit-drift-study.py cost
 
 [Draft cost audit](draft-cost.json) contains the exact settings, measured
 counts and times, runtime precision, kernel, and log hashes.
+
+## GSM8K difficulty screening
+
+The pinned BF16 1.5B base sampled eight completions each for 1,600 questions
+from the GSM8K train split. Sampling used temperature one, a 512-token output
+cap, and a vLLM concurrency cap of 64. The vLLM memory budget was 0.55. We kept
+questions with at least one correct and one incorrect final numeric answer.
+
+| Candidate questions | Answers scored | Mixed groups kept | All wrong | All correct |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,600 | 12,800 | 1,152 (72.0%) | 99 | 349 |
+
+The generation calls took 397.69 seconds and emitted 2,249,701 tokens.
+The audit recomputed the scores of every saved completion. The selected
+[train row IDs](../../data/gsm8k_train_mixed.json) include question fingerprints
+so training rejects a changed dataset row. The screening groups determine
+eligibility. The policy samples fresh answers during GRPO.
+
+```bash
+python scripts/filter-gsm8k-mixed.py --config config/filter_gsm8k_mixed.json
+python scripts/audit-drift-study.py filter
+python scripts/make-grpo-pilot.py 5e-5
+```
+
+[Filter summary](filter-summary.json) preserves the correctness histogram,
+model revision, measured token/time totals, and source provenance.
