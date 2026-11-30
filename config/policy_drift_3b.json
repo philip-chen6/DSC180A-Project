@@ -1,0 +1,14 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "adapter_dir": "checkpoints/grpo-3b",
+  "steps": [0, 25, 50, 75, 100],
+  "n_prompts": 50,
+  "max_tokens": 512,
+  "seed": 0,
+  "batch_size": 8,
+  "temperature": 1.0,
+  "acceptance_source": "benchmarks/rtx5070-grpo/checkpoint-summary.json",
+  "trainer_log": "results/grpo-3b/metrics.jsonl",
+  "output_dir": "results/policy-drift-3b"
+}
