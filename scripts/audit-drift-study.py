@@ -136,18 +136,40 @@ def audit_training(directory, stem):
     assert all(0 <= item["reward"] <= 1 and 0 <= item["frac_reward_zero_std"] <= 1
                and math.isfinite(item["grad_norm"]) and math.isfinite(item["loss"]) for item in traces)
     assert out["adapter_sha256"]["0"] != out["adapter_sha256"][str(count)]
+    times = read_json(directory / "step-times.json")
+    assert [row["step"] for row in times] == list(range(1, count + 1))
+    assert all(math.isfinite(row["wall_time_s"]) and row["wall_time_s"] > 0 for row in times)
+    policy_hashes, reference_hashes = {}, {}
     for step in out["checkpoint_steps"]:
         root = ROOT / out["config"]["output_dir"] / f"checkpoint-{step}"
-        assert (root / "adapter_model.safetensors").is_file()
+        policy_hashes[str(step)] = file_hash(root / "adapter_model.safetensors")
+        reference = root / "ref/adapter_model.safetensors"
+        if reference.is_file():
+            reference_hashes[str(step)] = file_hash(reference)
         if step:
             assert read_json(root / "trainer_state.json")["global_step"] == step
+    assert all(policy_hashes[step] == digest for step, digest in out["adapter_sha256"].items())
+    if reference_hashes:
+        assert reference_hashes.keys() == policy_hashes.keys()
+        assert set(reference_hashes.values()) == {policy_hashes["0"]}
     diagnostics = {"mean_reward": statistics.mean(row["reward"] for row in traces),
                    "first_10_reward": statistics.mean(row["reward"] for row in traces[:10]),
                    "last_10_reward": statistics.mean(row["reward"] for row in traces[-10:]),
-                   "mean_zero_variance_fraction": statistics.mean(row["frac_reward_zero_std"] for row in traces)}
+                   "mean_zero_variance_fraction": statistics.mean(row["frac_reward_zero_std"] for row in traces),
+                   "mean_logged_kl": statistics.mean(row.get("kl", 0.0) for row in traces),
+                   "mean_clipped_fraction": statistics.mean(row["completions/clipped_ratio"] for row in traces),
+                   "sum_committed_step_wall_time_s": sum(row["wall_time_s"] for row in times)}
+    replay_path = directory / "resume-replay-audit.json"
+    resume = read_json(replay_path) if replay_path.is_file() else None
+    if resume is not None:
+        expected_replay = list(range(resume["resume_from"] + 1, resume["last_logged_before_pause"] + 1))
+        assert [row["step"] for row in resume["replayed"]] == expected_replay
+        assert all(row["kl"] > 0 for row in resume["replayed"])
     write_json(DESTINATION / f"{stem}.json",
                dict(out, diagnostics=diagnostics, metrics=traces,
-                    step_times=read_json(directory / "step-times.json")))
+                    step_times=times, resume_replay=resume,
+                    checkpoint_policy_sha256=policy_hashes, frozen_reference_sha256=reference_hashes,
+                    provenance=read_json(directory / "provenance.json")))
     shutil.copyfile(directory / "reward.png", DESTINATION / f"{stem}-reward.png")
     fig, axes = plt.subplots(2, 1, sharex=True, figsize=(9, 6))
     steps = [entry["step"] for entry in traces]

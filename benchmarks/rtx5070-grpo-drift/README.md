@@ -141,3 +141,24 @@ python scripts/audit-drift-study.py pilot --rate 1e-4
 
 [5e-5 metrics](pilot-5e-5.json) and [figure](pilot-5e-5-reward-and-signal.png).
 [1e-4 metrics](pilot-1e-4.json) and [figure](pilot-1e-4-reward-and-signal.png).
+
+## Full training and resume
+
+The full recipe uses the unchanged parameters in
+[`config/train_grpo_drift.json`](../../config/train_grpo_drift.json).
+Training was stopped after reporting step 106 and resumed from the complete
+step-100 checkpoint. The first resume attempt exposed a Transformers adapter
+loading issue. The presence of the frozen `ref/` folder makes the loader
+look only in adapter subdirectories, skipping the trained policy at the
+checkpoint root. We archived that attempt and provided an identical policy
+copy under `default/`. The original weights, optimizer, scheduler, RNG state,
+dataset, and training code were retained.
+
+```bash
+python scripts/prepare-grpo-resume.py --config config/train_grpo_drift.json \
+    --step 100 --archive paused-metrics
+python run.py train_grpo --config config/train_grpo_drift.json
+```
+
+For a fresh run, use the training command directly. The preparation script is
+for a stopped run with an existing checkpoint and uses a new archive directory.
