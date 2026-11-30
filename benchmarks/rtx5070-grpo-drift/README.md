@@ -90,6 +90,8 @@ The audit recomputed the scores of every saved completion. The selected
 [train row IDs](../../data/gsm8k_train_mixed.json) include question fingerprints
 so training rejects a changed dataset row. The screening groups determine
 eligibility. The policy samples fresh answers during GRPO.
+None of the 1,152 selected question texts exactly matched any of the 1,319
+GSM8K test questions.
 
 ```bash
 python scripts/filter-gsm8k-mixed.py --config config/filter_gsm8k_mixed.json

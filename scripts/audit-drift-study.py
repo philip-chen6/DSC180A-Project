@@ -108,8 +108,16 @@ def audit_filter():
     assert total_tokens == selection["generated_tokens"] and counts == selection["reward_histogram"]
     assert kept == {row["index"]: row["correct"] for row in selection["questions"]}
     assert len(kept) == selection["retained"]
+    from datasets import load_dataset
+    from src.training_subset import load_mixed_train_subset
+
+    train_rows = load_mixed_train_subset(ROOT / "data/gsm8k_train_mixed.json")
+    test_rows = load_dataset("openai/gsm8k", "main", split="test")
+    overlap = {row["question"] for row in train_rows} & {row["question"].strip() for row in test_rows}
+    assert not overlap and len(train_rows) == selection["retained"]
     write_json(DESTINATION / "filter-summary.json",
-               {k: v for k, v in selection.items() if k != "questions"})
+               dict({k: v for k, v in selection.items() if k != "questions"},
+                    exact_test_question_overlap=len(overlap), test_rows_checked=len(test_rows)))
 
 
 def audit_training(directory, stem):

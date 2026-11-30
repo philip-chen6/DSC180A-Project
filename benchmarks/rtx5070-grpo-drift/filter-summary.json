@@ -63,5 +63,7 @@
   },
   "generation_wall_time_s": 397.687197683,
   "generated_tokens": 2249701,
-  "complete": true
+  "complete": true,
+  "exact_test_question_overlap": 0,
+  "test_rows_checked": 1319
 }
