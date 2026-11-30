@@ -47,6 +47,17 @@ def test_reject_wrong_generation_mode(tmp_path, monkeypatch, target, config):
     generation.assert_not_called()
 
 
+def test_plot_requires_real_results(tmp_path, monkeypatch, capsys):
+    (tmp_path / "results").mkdir()
+    (tmp_path / "results/fake_data.json").write_text("[]")
+    monkeypatch.setattr(run, "ROOT", tmp_path)
+    plot = Mock()
+    monkeypatch.setattr(run, "plot_comparison", plot)
+    assert run.main(["plot"]) == 1
+    assert "No results/results.json found" in capsys.readouterr().err
+    plot.assert_not_called()
+
+
 @pytest.mark.parametrize("original", [None, "0", "1"])
 def test_check_uses_batch_invariance_without_changing_benchmark_environment(monkeypatch, original):
     if original is None:

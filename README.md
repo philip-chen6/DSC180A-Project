@@ -56,7 +56,7 @@ under the ignored `results/` and `.cache/` paths.
 | Philip | `src/generate.py`, `src/check.py`, and their tests |
 | Maggie | `src/metrics.py` |
 | Chentao | `src/data.py`, `src/reward.py`, `tests/test_reward.py` |
-| Unassigned | `src/selfspec.py`, `src/train_grpo.py`, `tests/test_selfspec*.py` (self-speculative RL study) |
+| Chentao (selfspec/train_grpo), Philip (GPU runs) | `src/selfspec.py`, `src/train_grpo.py`, `tests/test_selfspec*.py` (self-speculative RL study) |
 
 ## Setup
 
@@ -628,7 +628,7 @@ python run.py specdec_sample   # sampled speculative: temperature 1, top_p 1
 python run.py eval        # baseline config: generate, score rewards, save accuracy
 python run.py eval --config config/specdec.json  # speculative accuracy
 python run.py eval_sample # generate and score both sampled modes sequentially
-python run.py plot        # results/results.json or fake_data.json -> comparison.png
+python run.py plot        # results/results.json -> comparison.png
 python run.py test        # run pytest with the current Python interpreter
 python run.py check       # compare greedy baseline/specdec outputs on a GPU
 python run.py train       # GRPO + LoRA on GSM8K train, saving adapter checkpoints
@@ -1154,9 +1154,8 @@ fills in its accuracy using the reward function. Select `config/specdec.json`
 with `eval --config` to evaluate speculative accuracy. `eval_sample` scores both
 sampled modes and saves their accuracy under the two sampled labels.
 
-The `plot` target reads `results/results.json` when benchmark results exist.
-If that file is absent, it explicitly falls back to the committed synthetic
-fixture `results/fake_data.json` and prints a message identifying that input.
+The `plot` target requires measured records in `results/results.json` and
+reports a clear error if that file is missing.
 It then generates a dual-axis bar chart comparing tokens per second and mean
 acceptance length across configurations. Generated results, plots, model
 weights, and caches are ignored by Git; `results/.gitkeep` keeps the output

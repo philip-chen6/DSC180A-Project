@@ -92,7 +92,7 @@ def test_draftcost_times_each_model_and_writes_cost_ratios(tmp_path, monkeypatch
     speeds = {"target": 100.0, "target-awq": 160.0, "small": 200.0}
     seen = []
 
-    def fake_child(command, cwd):
+    def fake_child(command, cwd, **kwargs):
         child = json.loads(open(command[command.index("--config") + 1]).read())
         seen.append(child)
         assert command[2] == "baseline"

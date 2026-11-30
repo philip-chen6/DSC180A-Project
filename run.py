@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 
 from src.check import check_correctness
 from src.data import format_prompt, load_gsm8k
+from src.experiments import write_json
 from src.generate import DRAFT_CONFIG_KEYS, run_generation
 from src.metrics import plot_comparison, save_results
 from src.reward import reward
@@ -99,31 +100,41 @@ def _measure_draft_cost(config: dict) -> int:
                 print(f"{name}: no lora_adapter configured; timing without LoRA.", flush=True)
         runs[name] = run_config
 
-    stats = {}
-    with TemporaryDirectory(prefix="draft-cost-") as directory:
-        for name, run_config in runs.items():
-            run_config = dict(run_config,
-                              results_path=str(Path(directory) / f"{name}-results.json"))
-            config_path = Path(directory) / f"{name}.json"
-            config_path.write_text(json.dumps(run_config), encoding="utf-8")
-            archive = Path(directory) / f"{name}-outputs.json"
-            print(f"Draft cost: timing {name} ({run_config['target_model']})", flush=True)
-            result = subprocess.run(
-                [sys.executable, str(ROOT / "run.py"), "baseline", "--config", str(config_path),
-                 "--outputs", str(archive)], cwd=ROOT,
-            )
-            if result.returncode:
-                print(f"{name} timing failed; draft cost aborted.", file=sys.stderr)
-                return result.returncode
-            stats[name] = json.loads(archive.read_text(encoding="utf-8"))["stats"]
-
-    target_tps = stats["target"]["tokens_per_sec"]
-    cost_ratio = {name: target_tps / record["tokens_per_sec"]
-                  for name, record in stats.items() if name != "target"}
     output = ROOT / config["results_path"]
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps({"config": config, "stats": stats, "cost_ratio": cost_ratio},
-                                 indent=2), encoding="utf-8")
+    directory = output.with_suffix("")
+    stats, failures, cost_ratio = {}, {}, {}
+    for name, run_config in runs.items():
+        case = directory / name
+        if case.parent != directory or name in ("", ".", "..") or "/" in name or "\\" in name:
+            raise ValueError(f"Invalid draft cost run name: {name}")
+        run_config = dict(run_config, results_path=str(case / "results.json"))
+        config_path, archive, log = (case / item for item in ("config.json", "outputs.json", "stdout.log"))
+        completed = False
+        if archive.exists():
+            if json.loads(config_path.read_text(encoding="utf-8")) != run_config:
+                raise RuntimeError(f"Draft cost settings changed for {name}. Choose a new results_path.")
+            completed = (case / "complete.json").exists()
+        if not completed:
+            write_json(config_path, run_config)
+            print(f"Draft cost: timing {name} ({run_config['target_model']}), see {log}", flush=True)
+            with log.open("w", encoding="utf-8") as stream:
+                result = subprocess.run(
+                    [sys.executable, str(ROOT / "run.py"), "baseline", "--config", str(config_path),
+                     "--outputs", str(archive)], cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT,
+                )
+            if result.returncode:
+                failures[name] = {"exit_code": result.returncode, "log": str(log.relative_to(ROOT))}
+            else:
+                write_json(case / "complete.json", {"status": "complete"})
+        if name not in failures:
+            stats[name] = json.loads(archive.read_text(encoding="utf-8"))["stats"]
+        if "target" in stats:
+            target_tps = stats["target"]["tokens_per_sec"]
+            cost_ratio = {key: target_tps / record["tokens_per_sec"]
+                          for key, record in stats.items() if key != "target"}
+        write_json(output, {"config": config, "stats": stats, "cost_ratio": cost_ratio, "failures": failures})
+        if name == "target" and name in failures:
+            return failures[name]["exit_code"]
     print("Draft cost ratio c (draft time per token / target time per token):")
     print(json.dumps(cost_ratio, indent=2))
     print(f"Saved to {output}")
@@ -195,10 +206,7 @@ def main(argv: list[str] | None = None) -> int:
         if target == "plot":
             results_path = ROOT / "results/results.json"
             if not results_path.exists():
-                results_path = ROOT / "results/fake_data.json"
-                print(
-                    "No results/results.json found; plotting results/fake_data.json."
-                )
+                raise RuntimeError("No results/results.json found. Run a benchmark that writes it before plotting.")
             print(f"Plot input: {results_path}")
             plot_comparison(
                 str(results_path),
