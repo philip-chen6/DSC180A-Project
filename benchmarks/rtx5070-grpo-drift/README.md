@@ -1,6 +1,8 @@
 # Policy drift and fixed-draft acceptance
 
 Runs use the locked RTX 5070 WSL2 environment in the [setup guide](../../README.md).
+The [captured environment](environment.json) records the detected SM120 GPU,
+driver, WSL kernel, Python, and package versions.
 The first phase reuses the five 3B BF16 LoRA checkpoints from the
 [earlier GRPO study](../rtx5070-grpo/README.md). Later phases use a separately
 trained 1.5B policy and compare fixed, refreshed, and live-adapter drafts.

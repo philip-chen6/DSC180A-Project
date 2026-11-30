@@ -1,0 +1,20 @@
+{
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "python": "3.12.3",
+  "device": {
+    "name": "NVIDIA GeForce RTX 5070",
+    "umd_driver": "621.01",
+    "visible_memory_mib": 12227,
+    "compute_capability": "12.0"
+  },
+  "packages": {
+    "torch": "2.13.0",
+    "vllm": "0.32.0",
+    "transformers": "5.19.0",
+    "datasets": "4.7.0",
+    "trl": "1.17.1",
+    "peft": "0.21.2",
+    "bitsandbytes": "0.50.2"
+  }
+}
