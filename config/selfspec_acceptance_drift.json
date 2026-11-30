@@ -1,5 +1,6 @@
 {
   "target_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "target_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
   "adapter_dir": "checkpoints/grpo-drift-1.5b",
   "steps": [0, 50, 100, 150, 200, 250, 300, 350, 400],
   "n_prompts": 50,
@@ -15,10 +16,11 @@
     {"name": "rtn4_refresh_every_100", "quant": "rtn4", "adapter": {"refresh_every": 100}, "cost_key": "awq4"},
     {"name": "rtn8_live_lora", "quant": "rtn8", "adapter": "live"},
     {"name": "nf4_live_lora", "quant": "nf4", "adapter": "live", "optional": true},
-    {"name": "qwen0.5b_fixed", "model": "Qwen/Qwen2.5-0.5B-Instruct", "quant": "none", "adapter": "none", "cost_key": "qwen0.5b"},
+    {"name": "qwen0.5b_fixed", "model": "Qwen/Qwen2.5-0.5B-Instruct", "revision": "7ae557604adf67be50417f59c2c2f167def9a775", "quant": "none", "adapter": "none", "cost_key": "qwen0.5b"},
     {"name": "bf16_no_lora", "quant": "none", "adapter": "none"}
   ],
   "speedup": {"ks": [1, 2, 3, 5], "cost_ratio_path": "results/grpo-drift-cost/draft_cost.json"},
   "results_path": "results/grpo-drift-acceptance/acceptance.json",
+  "rollouts_dir": "results/grpo-drift-acceptance/rollouts",
   "plot_path": "results/grpo-drift-acceptance/acceptance.png"
 }

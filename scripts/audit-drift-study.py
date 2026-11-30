@@ -170,9 +170,36 @@ def audit_staleness():
     shutil.copyfile(directory / "comparison.png", DESTINATION / "vllm-checkpoints.png")
 
 
+def audit_acceptance():
+    directory = ROOT / "results/grpo-drift-acceptance"
+    summary = read_json(directory / "acceptance.json")
+    config, rows = summary["config"], summary["records"]
+    assert summary["complete"]
+    recorded = {(row["step"], row["variant"]) for row in rows}
+    missing = {failure["variant"]: failure["step"] for failure in summary["failures"]}
+    expected = {(step, variant["name"]) for step in config["steps"] for variant in config["variants"]
+                if step < missing.get(variant["name"], math.inf)}
+    assert recorded == expected and len(recorded) == len(rows)
+    for step in config["steps"]:
+        archive = read_json(directory / f"rollouts/step-{step}.json")
+        assert archive["questions_sha256"] == summary["questions_sha256"]
+        examples = archive["examples"]
+        assert len(examples) == config["n_prompts"]
+        accuracy = sum(reward(example["completion"], example["answer"]) for example in examples) / len(examples)
+        for row in rows:
+            if row["step"] == step:
+                assert row["policy_accuracy"] == accuracy and row["n_sequences"] == len(examples)
+                assert 0 <= row["alpha"] <= 1 + 1e-6 and row["n_tokens"] > 0
+    control = next(row for row in rows if row["step"] == 0 and row["variant"] == "bf16_no_lora")
+    assert math.isclose(control["alpha"], 1, abs_tol=1e-6)
+    write_json(DESTINATION / "teacher-forced-acceptance.json", summary)
+    shutil.copyfile(directory / "acceptance.png", DESTINATION / "teacher-forced-acceptance.png")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("drift-3b", "cost", "filter", "pilot", "train", "drift-1.5b", "staleness"))
+    parser.add_argument("phase", choices=("drift-3b", "cost", "filter", "pilot", "train",
+                                         "drift-1.5b", "staleness", "acceptance"))
     parser.add_argument("--rate", choices=("5e-5", "1e-4"), default="5e-5")
     args = parser.parse_args()
     if args.phase.startswith("drift-"):
@@ -182,7 +209,8 @@ def main():
     elif args.phase == "train":
         audit_training(ROOT / "results/grpo-drift-1.5b", "training")
     else:
-        {"cost": audit_cost, "filter": audit_filter, "staleness": audit_staleness}[args.phase]()
+        {"cost": audit_cost, "filter": audit_filter, "staleness": audit_staleness,
+         "acceptance": audit_acceptance}[args.phase]()
 
 
 if __name__ == "__main__":

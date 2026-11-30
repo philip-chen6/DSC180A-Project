@@ -122,7 +122,8 @@ def rtn_quantize_model_(model: Any, bits: int, group_size: int | None = 128,
 
 
 def load_model(model_name: str, quant: str = "none", adapter: str | None = None,
-               device: str = "cuda", group_size: int | None = 128) -> Any:
+               device: str = "cuda", group_size: int | None = 128,
+               revision: str | None = None) -> Any:
     """Load a causal LM with an optional quantized base and optional LoRA adapter.
 
     The adapter is attached *after* quantizing the base and is never merged,
@@ -133,6 +134,8 @@ def load_model(model_name: str, quant: str = "none", adapter: str | None = None,
 
     kind, bits = parse_quant(quant)
     kwargs: dict[str, Any] = {"dtype": torch.bfloat16}
+    if revision is not None:
+        kwargs["revision"] = revision
     if kind == "nf4":
         from transformers import BitsAndBytesConfig
 
@@ -424,8 +427,9 @@ def _cost_ratios(config: dict) -> dict[str, float]:
 
 
 def _write(path: Path, payload: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    from src.experiments import write_json
+
+    write_json(path, payload)
 
 
 def run_acceptance_study(config: dict, root: Path = Path(".")) -> dict:
@@ -438,6 +442,8 @@ def run_acceptance_study(config: dict, root: Path = Path(".")) -> dict:
     """
     import torch
     from transformers import AutoTokenizer
+    from src.experiments import fingerprint, read_json, record_provenance
+    from src.staleness import file_hash
 
     target_model = config["target_model"]
     for variant in config["variants"]:
@@ -456,15 +462,34 @@ def run_acceptance_study(config: dict, root: Path = Path(".")) -> dict:
     ratios = _cost_ratios(config)
     ks = (config.get("speedup") or {}).get("ks", [1, 2, 3, 5])
 
-    tokenizer = AutoTokenizer.from_pretrained(target_model)
+    revision = config.get("target_revision")
+    tokenizer = AutoTokenizer.from_pretrained(target_model, revision=revision)
     examples = load_gsm8k("test", config["n_prompts"], config["seed"])
     prompts = [format_prompt(example["question"], tokenizer) for example in examples]
     results_path = root / config["results_path"]
-    payload = {"config": config, "records": []}
+    provenance = record_provenance(root, results_path.with_suffix(""), config, (
+        "src/selfspec.py", "src/data.py", "src/reward.py"))
+    question_hash = fingerprint(examples)
+    adapters = {str(step): file_hash(Path(path) / "adapter_model.safetensors")
+                for step, path in checkpoints if path is not None}
+    payload = {"config": config, "provenance": provenance, "questions_sha256": question_hash,
+               "adapter_sha256": adapters, "records": [], "failures": []}
+    if results_path.exists():
+        previous = read_json(results_path)
+        if (previous["config"] != config or previous.get("questions_sha256") != question_hash
+                or previous.get("adapter_sha256") != adapters):
+            raise ValueError("Acceptance archive inputs changed. Choose a new results_path.")
+        payload = previous
+    completed = {(row["step"], row["variant"]) for row in payload["records"]}
+    unavailable = {row["variant"] for row in payload["failures"]}
 
     for step, policy_adapter in checkpoints:
+        pending = [variant for variant in config["variants"]
+                   if (step, variant["name"]) not in completed and variant["name"] not in unavailable]
+        if not pending:
+            continue
         print(f"== Policy step {step} (adapter: {policy_adapter}) ==", flush=True)
-        target = load_model(target_model, "none", policy_adapter, device)
+        target = load_model(target_model, "none", policy_adapter, device, revision=revision)
         rollouts = sample_rollouts(target, tokenizer, prompts, temperature,
                                    config["max_tokens"], config["seed"] + step,
                                    config.get("batch_size", 8), device)
@@ -472,15 +497,37 @@ def run_acceptance_study(config: dict, root: Path = Path(".")) -> dict:
                  for _, completion in rollouts]
         accuracy = sum(reward(text, example["answer"])
                        for text, example in zip(texts, examples, strict=True)) / len(examples)
+        if config.get("rollouts_dir"):
+            _write(root / config["rollouts_dir"] / f"step-{step}.json", {
+                "questions_sha256": question_hash, "examples": [
+                    dict(example, completion=text)
+                    for example, text in zip(examples, texts, strict=True)
+                ],
+            })
         print(f"Policy accuracy at step {step}: {accuracy:.3f}", flush=True)
 
-        for variant in config["variants"]:
+        for variant in pending:
             adapter = draft_adapter(variant, step, checkpoints)
             draft_model = variant.get("model", target_model)
-            draft = load_model(draft_model, variant.get("quant", "none"), adapter,
-                               device, group_size)
-            measured = measure_acceptance(target, draft, rollouts, temperature,
-                                          draft_sampling, device, config["seed"])
+            draft = None
+            try:
+                draft = load_model(draft_model, variant.get("quant", "none"), adapter, device,
+                                   group_size, variant.get("revision", revision if draft_model == target_model else None))
+                measured = measure_acceptance(target, draft, rollouts, temperature,
+                                              draft_sampling, device, config["seed"])
+            except (RuntimeError, ValueError, ImportError, OSError) as error:
+                if not variant.get("optional"):
+                    raise
+                message = f"{type(error).__name__}: {error}"
+                payload["failures"].append({"step": step, "variant": variant["name"], "error": message})
+                unavailable.add(variant["name"])
+                _write(results_path, payload)
+                print(f"Optional variant {variant['name']} failed: {message}", flush=True)
+                continue
+            finally:
+                del draft
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
             record = {"step": step, "variant": variant["name"], "draft_model": draft_model,
                       "quant": variant.get("quant", "none"), "draft_adapter": adapter,
                       "policy_adapter": policy_adapter, "policy_accuracy": accuracy,
@@ -496,13 +543,12 @@ def run_acceptance_study(config: dict, root: Path = Path(".")) -> dict:
             print(f"  {variant['name']}: alpha={measured['alpha']:.4f} "
                   f"greedy_agree={measured['greedy_agreement']:.4f} "
                   f"(draft adapter: {adapter})", flush=True)
-            del draft
-            if torch.cuda.is_available():
-                torch.cuda.empty_cache()
         del target
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
 
+    payload["complete"] = True
+    _write(results_path, payload)
     print(f"Acceptance study saved to {results_path}")
     if config.get("plot_path"):
         plot_acceptance(str(results_path), str(root / config["plot_path"]))
