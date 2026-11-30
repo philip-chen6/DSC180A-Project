@@ -53,7 +53,7 @@ def _make_checkpoints(tmp_path, steps):
 
 
 def test_discover_checkpoints(tmp_path):
-    _make_checkpoints(tmp_path, [100, 25, 50])
+    _make_checkpoints(tmp_path, [0, 100, 25, 50])
     found = selfspec.discover_checkpoints(str(tmp_path))
     assert [step for step, _ in found] == [0, 25, 50, 100]
     assert found[0] == (0, None)

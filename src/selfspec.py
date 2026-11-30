@@ -357,7 +357,8 @@ def discover_checkpoints(adapter_dir: str | None, steps: list[int] | None = None
     if adapter_dir is not None and Path(adapter_dir).is_dir():
         for child in Path(adapter_dir).iterdir():
             match = CHECKPOINT_PATTERN.match(child.name)
-            if match and child.is_dir() and (child / "adapter_config.json").exists():
+            if (match and int(match.group(1)) > 0 and child.is_dir()
+                    and (child / "adapter_config.json").exists()):
                 found.append((int(match.group(1)), str(child)))
     found.sort(key=lambda item: item[0])
     if steps is not None:
