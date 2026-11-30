@@ -37,7 +37,13 @@ def checkpoint_steps(config):
 
 
 def training_records(config, tokenizer):
-    examples = load_gsm8k("train", config["n_train_prompts"], config["seed"])
+    if config.get("training_subset"):
+        from src.training_subset import load_mixed_train_subset
+
+        subset = Path(__file__).resolve().parents[1] / config["training_subset"]
+        examples = load_mixed_train_subset(subset)
+    else:
+        examples = load_gsm8k("train", config["n_train_prompts"], config["seed"])
     return [{"prompt": format_prompt(e["question"], tokenizer), "answer": e["answer"],
              "question": e["question"]} for e in examples]
 
@@ -90,6 +96,8 @@ def run_training(config, root):
         raise RuntimeError("Training output_dir already belongs to different settings; choose a fresh directory")
     sources = ("run.py", "src/train_grpo.py", "src/data.py", "src/reward.py", "src/experiments.py",
                "requirements.txt", "requirements-gpu-lock.txt")
+    if config.get("training_subset"):
+        sources += ("src/training_subset.py", config["training_subset"])
     record_provenance(root, results, config, sources)
     if (results / "summary.json").exists():
         saved = read_json(results / "summary.json")

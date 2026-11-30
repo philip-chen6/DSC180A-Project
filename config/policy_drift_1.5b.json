@@ -1,0 +1,13 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "adapter_dir": "checkpoints/grpo-drift-1.5b",
+  "steps": [0, 50, 100, 150, 200, 250, 300, 350, 400],
+  "n_prompts": 50,
+  "max_tokens": 512,
+  "seed": 0,
+  "batch_size": 8,
+  "temperature": 1.0,
+  "trainer_log": "results/grpo-drift-1.5b/metrics.jsonl",
+  "output_dir": "results/policy-drift-1.5b"
+}
