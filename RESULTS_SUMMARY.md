@@ -42,6 +42,7 @@ other engine settings. They do not form one controlled ablation.
 - At step 400, teacher-forced acceptance was 96.21% against the original BF16 base, 83.23% for the fixed 0.5B draft, and 91.23% versus 89.80% for RTN4 with versus without the live adapter. [Acceptance audit](benchmarks/rtx5070-grpo-drift/teacher-forced-acceptance.json)
 - The final 1.5B checkpoint reached 0.01587 KL and 3.91% TV. The policy drifted, but the separate 0.5B draft gained agreement on the sampled evaluation prefixes. [Drift audit](benchmarks/rtx5070-grpo-drift/drift-1.5b.json)
 - For the 1.5B target, measured vLLM acceptance rose from 78.95% to 81.98%. Actual throughput stayed at or below break-even within the resolution of these runs, despite the simplified model predicting 1.379× at the final checkpoint. [Timing and acceptance results](benchmarks/rtx5070-grpo-drift/vllm-checkpoints.json)
+- The vLLM greedy check with the step-400 LoRA and an AWQ draft stopped during speculative engine startup. The AWQ kernel received BF16 where it expected FP16. [Compatibility audit](benchmarks/rtx5070-grpo-drift/selfspec-compatibility.json)
 
 ## Claims we cannot make
 
@@ -49,6 +50,7 @@ other engine settings. They do not form one controlled ablation.
 - The decoding ratios are end-to-end RL training speedups. The benchmark measures generation on saved policies, and training used ordinary rollout generation.
 - Standalone timing isolates the exact incremental cost of a draft inside a speculative engine. It includes prefill and the cost run used unadapted models.
 - Stability over the short 3B run establishes stability after much larger policy shifts.
+- vLLM applies the target LoRA adapter in the AWQ draft. The startup failure prevented checking greedy agreement or sampled acceptance.
 
 ## Open questions for the next proposal
 

@@ -303,3 +303,22 @@ python scripts/audit-drift-study.py staleness
 
 [vLLM checkpoint audit](vllm-checkpoints.json) has actual counts, times,
 draft/prompt hashes, and hashes of the local completion archives.
+
+## Live LoRA with an AWQ speculative draft
+
+The greedy check loaded the step-400 adapter on the 1.5B target. The baseline
+generated successfully. The speculative engine failed during initialization
+in the draft's `auto_awq.py` quantized linear layer. The kernel reported
+`expected scalar type Half but found BFloat16` and the check exited with code 1.
+
+```bash
+python run.py check --config config/selfspec_check_drift.json \
+    --outputs results/grpo-drift-selfspec/check.json
+python scripts/audit-drift-study.py selfspec-check --exit-code 1
+```
+
+The [compatibility audit](selfspec-compatibility.json) records the full error
+and log hash. The startup failure left greedy agreement and draft adapter
+routing untested. The sampled run required a passing greedy check and was
+skipped. This stack produced no end-to-end AWQ speculative acceptance or
+throughput measurement.

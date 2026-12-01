@@ -43,6 +43,10 @@ this short, regularized LoRA run did not produce the expected draft staleness.
 The [completed study report](benchmarks/rtx5070-grpo/README.md) includes the
 combined figure, exact tables, reproduction commands, and limits.
 
+The follow-up trained a 1.5B policy for 400 steps and measured drift and draft
+acceptance across nine checkpoints. See the [capstone results summary](RESULTS_SUMMARY.md)
+and the [full policy drift study](benchmarks/rtx5070-grpo-drift/README.md).
+
 The compact [benchmark summary](benchmarks/rtx5070-gsm8k/summary.json),
 [draft-length sweep plot](benchmarks/rtx5070-gsm8k/draft-length-sweep-20.png),
 and [recommended sampled comparison plot](benchmarks/rtx5070-gsm8k/sampling-comparison-200.png)

@@ -1,0 +1,29 @@
+{
+  "config": {
+    "target_model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "lora_adapter": "checkpoints/grpo-drift-1.5b/checkpoint-400",
+    "max_lora_rank": 16,
+    "draft_model": "Qwen/Qwen2.5-1.5B-Instruct-AWQ",
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "max_tokens": 512,
+    "n_prompts": 100,
+    "seed": 0,
+    "gpu_memory_utilization": 0.55,
+    "max_model_len": 2048,
+    "max_num_seqs": 1,
+    "num_speculative_tokens": 3,
+    "draft_sample_method": "probabilistic",
+    "results_path": "results/grpo-drift-selfspec/results.json"
+  },
+  "exit_code": 1,
+  "error_lines": [
+    "(EngineCore pid=678) ERROR 12-01 01:34:28 [core.py:1510] RuntimeError: mutable_data_ptr<c10::Half>, /opt/venv/lib/python3.12/site-packages/torch/include/torch/csrc/stable/tensor_inl.h:71, expected scalar type Half but found BFloat16",
+    "RuntimeError: mutable_data_ptr<c10::Half>, /opt/venv/lib/python3.12/site-packages/torch/include/torch/csrc/stable/tensor_inl.h:71, expected scalar type Half but found BFloat16",
+    "RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}",
+    "RuntimeError: specdec generation failed (exit 1); check aborted."
+  ],
+  "stdout_sha256": "124b0afe8483d342a84e39766bd3b28e345ef3626acb7294da7d7b5700504ff6",
+  "greedy_mismatches": null,
+  "status": "blocked during generation"
+}
