@@ -165,9 +165,19 @@ def audit_training(directory, stem):
         expected_replay = list(range(resume["resume_from"] + 1, resume["last_logged_before_pause"] + 1))
         assert [row["step"] for row in resume["replayed"]] == expected_replay
         assert all(row["kl"] > 0 for row in resume["replayed"])
+    interrupted_path = directory / "interrupted-at-160/resume.json"
+    interrupted = read_json(interrupted_path) if interrupted_path.is_file() else None
+    if interrupted is not None:
+        step = interrupted["resume_from_step"]
+        assert policy_hashes[str(step)] == interrupted["checkpoint_policy_sha256"]
+        prior = read_json(interrupted_path.parent / "progress.json")
+        assert prior["step"] == interrupted["last_logged_step"]
+        interrupted["first_replayed_rollout_kl"] = traces[step]["kl"]
+        interrupted["previous_rollout_kl"] = next(
+            row["kl"] for row in prior["metrics"] if row["step"] == step + 1 and "kl" in row)
     write_json(DESTINATION / f"{stem}.json",
                dict(out, diagnostics=diagnostics, metrics=traces,
-                    step_times=times, resume_replay=resume,
+                    step_times=times, resume_replay=resume, unexpected_interruption_resume=interrupted,
                     checkpoint_policy_sha256=policy_hashes, frozen_reference_sha256=reference_hashes,
                     provenance=read_json(directory / "provenance.json")))
     shutil.copyfile(directory / "reward.png", DESTINATION / f"{stem}-reward.png")

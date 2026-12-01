@@ -162,3 +162,9 @@ python run.py train_grpo --config config/train_grpo_drift.json
 
 For a fresh run, use the training command directly. The preparation script is
 for a stopped run with an existing checkpoint and uses a new archive directory.
+
+The next process stopped after logging step 160, and Windows later reported
+an unexpected shutdown. We archived its logs and used the same preparation
+procedure at checkpoint 150. The first replayed rollout step matched its
+previous reward, KL, token count, and mean completion length. Later sampled
+rollouts can differ between attempts.
