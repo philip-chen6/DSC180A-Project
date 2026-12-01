@@ -25,6 +25,8 @@ other engine settings. They do not form one controlled ablation.
 - [3B checkpoint evaluation](benchmarks/rtx5070-grpo/comparison.png) plots acceptance, speedup, and numeric-answer accuracy after training.
 - [3B training reward](benchmarks/rtx5070-grpo/reward.png) shows noisy training rollouts and a moving average.
 - [3B exact policy drift](benchmarks/rtx5070-grpo-drift/drift-3b.png) plots KL, TV, LoRA norm, and fixed-draft acceptance across checkpoints.
+- [1.5B training reward and signal](benchmarks/rtx5070-grpo-drift/training-reward-and-signal.png) shows online reward and identical-reward groups over the full run.
+- [Teacher-forced acceptance](benchmarks/rtx5070-grpo-drift/teacher-forced-acceptance.png) compares seven drafts on shared prefixes within each checkpoint.
 
 ## Claims we can make
 
@@ -32,6 +34,8 @@ other engine settings. They do not form one controlled ablation.
 - The short 3B LoRA run finished with fixed-draft acceptance of 81.20%, versus 80.51% at step zero. The measured regime showed no sustained drop.
 - At the final 3B checkpoint, mean policy KL was 0.00360 nats and TV was 1.24% over the sampled completion positions. The summed scaled LoRA update norm was 0.0394% of the corresponding base-weight norm. [Drift audit](benchmarks/rtx5070-grpo-drift/drift-3b.json)
 - Standalone draft time per token relative to the 1.5B BF16 target was 0.516× for AWQ, 0.528× for GPTQ, and 0.416× for the 0.5B draft. Both quantized candidates ran with Marlin. [Draft cost audit](benchmarks/rtx5070-grpo-drift/draft-cost.json)
+- The 1.5B run completed 400 steps. Identical-reward groups fell to 39.5% compared with 79% in the prior 3B setup. The recipe also changed the model, group size, question selection, and learning rate. [Training audit](benchmarks/rtx5070-grpo-drift/training.json)
+- At step 400, teacher-forced acceptance was 96.21% against the original BF16 base, 83.23% for the fixed 0.5B draft, and 91.23% versus 89.80% for RTN4 with versus without the live adapter. [Acceptance audit](benchmarks/rtx5070-grpo-drift/teacher-forced-acceptance.json)
 
 ## Claims we cannot make
 

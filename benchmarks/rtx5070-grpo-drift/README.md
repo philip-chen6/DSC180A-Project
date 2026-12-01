@@ -191,3 +191,42 @@ means describe training behavior. The held-out study below measures accuracy
 and policy drift on fixed test questions.
 
 [Training audit](training.json) · [Reward and mixed-group signal](training-reward-and-signal.png)
+
+## Teacher-forced draft acceptance
+
+For each of the nine policy checkpoints, the target sampled one completion
+per held-out question on the same 50-question GSM8K test set. Each variant
+scored those same completion prefixes. Expected acceptance is the token-weighted
+average of `sum(min(p, q))` over the target and draft distributions. The shaded
+bands are sequence-bootstrap intervals. All 63 comparisons completed, including
+NF4. RTN weights are quantized then dequantized for this measurement.
+
+| Draft variant | Step 0 | Step 400 | Predicted speedup at step 400, draft length 2 |
+| --- | ---: | ---: | ---: |
+| RTN4, live LoRA | 86.83% | 91.23% | 1.351× |
+| RTN4, no adapter | 86.83% | 89.80% | 1.332× |
+| RTN4, refresh every 100 steps | 86.83% | 91.23% | 1.351× |
+| RTN8, live LoRA | 98.56% | 99.13% | — |
+| NF4, live LoRA | 89.50% | 93.30% | — |
+| Fixed Qwen2.5-0.5B | 75.84% | 83.23% | 1.379× |
+| Same BF16 base, no adapter | 100.00% | 96.21% | — |
+
+The same-model BF16 control lost 3.79 percentage points by step 400.
+That isolates policy drift from quantization. The separate 0.5B model's
+agreement increased on the trained policy's sampled prefixes. Live LoRA
+raised RTN4 acceptance by 1.43 points over the no-adapter RTN4 draft at
+step 400 on the same prefixes. Refreshing at step 400 selects the live
+adapter at that checkpoint, so their values are identical there.
+The unadapted AWQ timing and RTN4 acceptance yield a cost-model prediction.
+The cheaper standalone 0.5B draft can be competitive in that model despite
+lower acceptance. The GPU timing runs test actual throughput separately.
+
+![Grounded acceptance comparison across the policy checkpoints](teacher-forced-acceptance.png)
+
+```bash
+python run.py acceptance --config config/selfspec_acceptance_drift.json
+python scripts/audit-drift-study.py acceptance
+```
+
+[Teacher-forced acceptance audit](teacher-forced-acceptance.json) includes
+the source and adapter hashes, every checkpoint, and the cost model predictions.

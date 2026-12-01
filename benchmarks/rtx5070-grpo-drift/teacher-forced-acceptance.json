@@ -1,0 +1,1644 @@
+{
+  "config": {
+    "target_model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "target_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "adapter_dir": "checkpoints/grpo-drift-1.5b",
+    "steps": [
+      0,
+      50,
+      100,
+      150,
+      200,
+      250,
+      300,
+      350,
+      400
+    ],
+    "n_prompts": 50,
+    "seed": 0,
+    "temperature": 1.0,
+    "max_tokens": 512,
+    "batch_size": 8,
+    "draft_sampling": "probabilistic",
+    "group_size": 128,
+    "variants": [
+      {
+        "name": "rtn4_live_lora",
+        "quant": "rtn4",
+        "adapter": "live",
+        "cost_key": "awq4"
+      },
+      {
+        "name": "rtn4_no_lora",
+        "quant": "rtn4",
+        "adapter": "none",
+        "cost_key": "awq4"
+      },
+      {
+        "name": "rtn4_refresh_every_100",
+        "quant": "rtn4",
+        "adapter": {
+          "refresh_every": 100
+        },
+        "cost_key": "awq4"
+      },
+      {
+        "name": "rtn8_live_lora",
+        "quant": "rtn8",
+        "adapter": "live"
+      },
+      {
+        "name": "nf4_live_lora",
+        "quant": "nf4",
+        "adapter": "live",
+        "optional": true
+      },
+      {
+        "name": "qwen0.5b_fixed",
+        "model": "Qwen/Qwen2.5-0.5B-Instruct",
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+        "quant": "none",
+        "adapter": "none",
+        "cost_key": "qwen0.5b"
+      },
+      {
+        "name": "bf16_no_lora",
+        "quant": "none",
+        "adapter": "none"
+      }
+    ],
+    "speedup": {
+      "ks": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "cost_ratio_path": "results/grpo-drift-cost/draft_cost.json"
+    },
+    "results_path": "results/grpo-drift-acceptance/acceptance.json",
+    "rollouts_dir": "results/grpo-drift-acceptance/rollouts",
+    "plot_path": "results/grpo-drift-acceptance/acceptance.png"
+  },
+  "provenance": {
+    "config": {
+      "target_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "target_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "adapter_dir": "checkpoints/grpo-drift-1.5b",
+      "steps": [
+        0,
+        50,
+        100,
+        150,
+        200,
+        250,
+        300,
+        350,
+        400
+      ],
+      "n_prompts": 50,
+      "seed": 0,
+      "temperature": 1.0,
+      "max_tokens": 512,
+      "batch_size": 8,
+      "draft_sampling": "probabilistic",
+      "group_size": 128,
+      "variants": [
+        {
+          "name": "rtn4_live_lora",
+          "quant": "rtn4",
+          "adapter": "live",
+          "cost_key": "awq4"
+        },
+        {
+          "name": "rtn4_no_lora",
+          "quant": "rtn4",
+          "adapter": "none",
+          "cost_key": "awq4"
+        },
+        {
+          "name": "rtn4_refresh_every_100",
+          "quant": "rtn4",
+          "adapter": {
+            "refresh_every": 100
+          },
+          "cost_key": "awq4"
+        },
+        {
+          "name": "rtn8_live_lora",
+          "quant": "rtn8",
+          "adapter": "live"
+        },
+        {
+          "name": "nf4_live_lora",
+          "quant": "nf4",
+          "adapter": "live",
+          "optional": true
+        },
+        {
+          "name": "qwen0.5b_fixed",
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+          "quant": "none",
+          "adapter": "none",
+          "cost_key": "qwen0.5b"
+        },
+        {
+          "name": "bf16_no_lora",
+          "quant": "none",
+          "adapter": "none"
+        }
+      ],
+      "speedup": {
+        "ks": [
+          1,
+          2,
+          3,
+          5
+        ],
+        "cost_ratio_path": "results/grpo-drift-cost/draft_cost.json"
+      },
+      "results_path": "results/grpo-drift-acceptance/acceptance.json",
+      "rollouts_dir": "results/grpo-drift-acceptance/rollouts",
+      "plot_path": "results/grpo-drift-acceptance/acceptance.png"
+    },
+    "source_sha256": {
+      "src/selfspec.py": "e9c5caaf3ea1e9404e04510357c19738520f05d4c5f4fd9cd960a4dd69e2d3a0",
+      "src/data.py": "207245eb18ce55dd752e4274d25976c049a0f79ec205ede220c1fc985ed90750",
+      "src/reward.py": "75c79de0e9b22e8693423ed67dc4767334c4b5f2710dea1faa3f5d6583eea6cd"
+    },
+    "packages": {
+      "torch": "2.13.0",
+      "vllm": "0.32.0",
+      "transformers": "5.19.0",
+      "datasets": "4.7.0",
+      "trl": "1.17.1",
+      "peft": "0.21.2"
+    },
+    "source_commit": "2d89b6823a39684020a4fd5d79ae8fb5ac2432cd"
+  },
+  "questions_sha256": "67ee963369e36f47e3396803b6753091fc8d30e80b629598139c752f9dfacbfe",
+  "adapter_sha256": {
+    "50": "225a8763ab8543882fec84140c4070ac4cba2adf66d4b4fc00018717b7daab50",
+    "100": "701868de987730ced94f539b44873cb59c5b76f83447bacbbf62950be00fea43",
+    "150": "bfefdf3dbb216af0d219871920d1b4b9a8e3d6f3ed3395c10a9713b07a34280f",
+    "200": "66d9d115bdd80594a3289d55c82dd2ba697badee54e267dc95ab01cc750d4609",
+    "250": "7168f9ba168a67b7c0d53235b1ef45da45221cebd8228b975116c9a0c88d5f74",
+    "300": "dc6c348b54967d33cd24fb9396e4941596693877cc72a730940a769c835238d8",
+    "350": "ea8f3772391af6f716f9ebe18992b676a155cc511b214aecaa588ee1920b2863",
+    "400": "d8fbf9b4789c9c63594bbf8c37a1c99f894edda61c5c28b16f9aa528effab9c9"
+  },
+  "records": [
+    {
+      "step": 0,
+      "variant": "rtn4_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": null,
+      "policy_adapter": null,
+      "policy_accuracy": 0.38,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.8682784692172346,
+      "alpha_ci95": [
+        0.8535416753833481,
+        0.8853801626349412
+      ],
+      "greedy_agreement": 0.8304310344827586,
+      "n_tokens": 11600,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2327524161756942,
+        "2": 1.2910377230365149,
+        "3": 1.2867290520309629,
+        "5": 1.212708804621931
+      }
+    },
+    {
+      "step": 0,
+      "variant": "rtn4_no_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": null,
+      "policy_adapter": null,
+      "policy_accuracy": 0.38,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.8682784692172346,
+      "alpha_ci95": [
+        0.8535416753833481,
+        0.8853801626349412
+      ],
+      "greedy_agreement": 0.8304310344827586,
+      "n_tokens": 11600,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2327524161756942,
+        "2": 1.2910377230365149,
+        "3": 1.2867290520309629,
+        "5": 1.212708804621931
+      }
+    },
+    {
+      "step": 0,
+      "variant": "rtn4_refresh_every_100",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": null,
+      "policy_adapter": null,
+      "policy_accuracy": 0.38,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.8682784692172346,
+      "alpha_ci95": [
+        0.8535416753833481,
+        0.8853801626349412
+      ],
+      "greedy_agreement": 0.8304310344827586,
+      "n_tokens": 11600,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2327524161756942,
+        "2": 1.2910377230365149,
+        "3": 1.2867290520309629,
+        "5": 1.212708804621931
+      }
+    },
+    {
+      "step": 0,
+      "variant": "rtn8_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn8",
+      "draft_adapter": null,
+      "policy_adapter": null,
+      "policy_accuracy": 0.38,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9855959530534415,
+      "alpha_ci95": [
+        0.9838942805567015,
+        0.9875130386970303
+      ],
+      "greedy_agreement": 0.9774137931034482,
+      "n_tokens": 11600,
+      "n_sequences": 50
+    },
+    {
+      "step": 0,
+      "variant": "nf4_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "nf4",
+      "draft_adapter": null,
+      "policy_adapter": null,
+      "policy_accuracy": 0.38,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.8950230246576769,
+      "alpha_ci95": [
+        0.8821207769046648,
+        0.9093329651316251
+      ],
+      "greedy_agreement": 0.8580172413793103,
+      "n_tokens": 11600,
+      "n_sequences": 50
+    },
+    {
+      "step": 0,
+      "variant": "qwen0.5b_fixed",
+      "draft_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "quant": "none",
+      "draft_adapter": null,
+      "policy_adapter": null,
+      "policy_accuracy": 0.38,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.7584192670624832,
+      "alpha_ci95": [
+        0.7301678649696753,
+        0.7900032234967778
+      ],
+      "greedy_agreement": 0.715948275862069,
+      "n_tokens": 11600,
+      "n_sequences": 50,
+      "cost_ratio": 0.41558036858884506,
+      "predicted_speedup": {
+        "1": 1.2421896390209235,
+        "2": 1.2743933420671798,
+        "3": 1.2328352580076316,
+        "5": 1.0889376150194567
+      }
+    },
+    {
+      "step": 0,
+      "variant": "bf16_no_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "none",
+      "draft_adapter": null,
+      "policy_adapter": null,
+      "policy_accuracy": 0.38,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 1.0000000351872937,
+      "alpha_ci95": [
+        1.0000000147894699,
+        1.0000000603003336
+      ],
+      "greedy_agreement": 1.0,
+      "n_tokens": 11600,
+      "n_sequences": 50
+    },
+    {
+      "step": 50,
+      "variant": "rtn4_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-50",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-50",
+      "policy_accuracy": 0.56,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9179927208802142,
+      "alpha_ci95": [
+        0.9039758173726481,
+        0.9322877100445839
+      ],
+      "greedy_agreement": 0.9048908954100827,
+      "n_tokens": 13290,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2655555367306193,
+        "2": 1.3592369942529035,
+        "3": 1.3878512140817658,
+        "5": 1.368596917725212
+      }
+    },
+    {
+      "step": 50,
+      "variant": "rtn4_no_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-50",
+      "policy_accuracy": 0.56,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9009273130073863,
+      "alpha_ci95": [
+        0.8872015185138338,
+        0.9152112171170793
+      ],
+      "greedy_agreement": 0.8883370955605718,
+      "n_tokens": 13290,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2542952117122257,
+        "2": 1.3355519133961646,
+        "3": 1.3523323018165179,
+        "5": 1.312641509706715
+      }
+    },
+    {
+      "step": 50,
+      "variant": "rtn4_refresh_every_100",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-50",
+      "policy_accuracy": 0.56,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9009273130073863,
+      "alpha_ci95": [
+        0.8872015185138338,
+        0.9152112171170793
+      ],
+      "greedy_agreement": 0.8883370955605718,
+      "n_tokens": 13290,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2542952117122257,
+        "2": 1.3355519133961646,
+        "3": 1.3523323018165179,
+        "5": 1.312641509706715
+      }
+    },
+    {
+      "step": 50,
+      "variant": "rtn8_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn8",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-50",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-50",
+      "policy_accuracy": 0.56,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9917449928209062,
+      "alpha_ci95": [
+        0.9903066537533006,
+        0.993293601087849
+      ],
+      "greedy_agreement": 0.9893152746425884,
+      "n_tokens": 13290,
+      "n_sequences": 50
+    },
+    {
+      "step": 50,
+      "variant": "nf4_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "nf4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-50",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-50",
+      "policy_accuracy": 0.56,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9359832155157337,
+      "alpha_ci95": [
+        0.9249404325057038,
+        0.9474588984353512
+      ],
+      "greedy_agreement": 0.9253574115876599,
+      "n_tokens": 13290,
+      "n_sequences": 50
+    },
+    {
+      "step": 50,
+      "variant": "qwen0.5b_fixed",
+      "draft_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "quant": "none",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-50",
+      "policy_accuracy": 0.56,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.8458433451196858,
+      "alpha_ci95": [
+        0.8211632929001846,
+        0.871206902406073
+      ],
+      "greedy_agreement": 0.8404063205417607,
+      "n_tokens": 13290,
+      "n_sequences": 50,
+      "cost_ratio": 0.41558036858884506,
+      "predicted_speedup": {
+        "1": 1.3039481092548342,
+        "2": 1.3987271884993489,
+        "3": 1.409354081137111,
+        "5": 1.3357429645105416
+      }
+    },
+    {
+      "step": 50,
+      "variant": "bf16_no_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "none",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-50",
+      "policy_accuracy": 0.56,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9560900990275891,
+      "alpha_ci95": [
+        0.9533557923804324,
+        0.9589655990140059
+      ],
+      "greedy_agreement": 0.9497366440933033,
+      "n_tokens": 13290,
+      "n_sequences": 50
+    },
+    {
+      "step": 100,
+      "variant": "rtn4_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-100",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-100",
+      "policy_accuracy": 0.48,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.8908773387875822,
+      "alpha_ci95": [
+        0.8770877113027021,
+        0.9063487322442307
+      ],
+      "greedy_agreement": 0.8638850390254578,
+      "n_tokens": 13709,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.247663903689307,
+        "2": 1.3217377236446497,
+        "3": 1.3318118716467975,
+        "5": 1.2809057275410898
+      }
+    },
+    {
+      "step": 100,
+      "variant": "rtn4_no_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-100",
+      "policy_accuracy": 0.48,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.8789144259016017,
+      "alpha_ci95": [
+        0.865246547259351,
+        0.8945489022759684
+      ],
+      "greedy_agreement": 0.8484936902764607,
+      "n_tokens": 13709,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2397703749634368,
+        "2": 1.305423759525472,
+        "3": 1.3077651090530935,
+        "5": 1.2442688363579386
+      }
+    },
+    {
+      "step": 100,
+      "variant": "rtn4_refresh_every_100",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-100",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-100",
+      "policy_accuracy": 0.48,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.8908773387875822,
+      "alpha_ci95": [
+        0.8770877113027021,
+        0.9063487322442307
+      ],
+      "greedy_agreement": 0.8638850390254578,
+      "n_tokens": 13709,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.247663903689307,
+        "2": 1.3217377236446497,
+        "3": 1.3318118716467975,
+        "5": 1.2809057275410898
+      }
+    },
+    {
+      "step": 100,
+      "variant": "rtn8_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn8",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-100",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-100",
+      "policy_accuracy": 0.48,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9882922947854597,
+      "alpha_ci95": [
+        0.9868193240144888,
+        0.9900519240637567
+      ],
+      "greedy_agreement": 0.98672404989423,
+      "n_tokens": 13709,
+      "n_sequences": 50
+    },
+    {
+      "step": 100,
+      "variant": "nf4_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "nf4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-100",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-100",
+      "policy_accuracy": 0.48,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9135010997770269,
+      "alpha_ci95": [
+        0.9026861208137857,
+        0.9256527939853703
+      ],
+      "greedy_agreement": 0.893281785688234,
+      "n_tokens": 13709,
+      "n_sequences": 50
+    },
+    {
+      "step": 100,
+      "variant": "qwen0.5b_fixed",
+      "draft_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "quant": "none",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-100",
+      "policy_accuracy": 0.48,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.7960286202703074,
+      "alpha_ci95": [
+        0.7721715140404828,
+        0.8223080025080011
+      ],
+      "greedy_agreement": 0.7664308118754103,
+      "n_tokens": 13709,
+      "n_sequences": 50,
+      "cost_ratio": 0.41558036858884506,
+      "predicted_speedup": {
+        "1": 1.2687577901781169,
+        "2": 1.3268579514786676,
+        "3": 1.305937260759007,
+        "5": 1.1875807144666044
+      }
+    },
+    {
+      "step": 100,
+      "variant": "bf16_no_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "none",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-100",
+      "policy_accuracy": 0.48,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9586907927373782,
+      "alpha_ci95": [
+        0.9554153452494667,
+        0.962117080773976
+      ],
+      "greedy_agreement": 0.9486468743161427,
+      "n_tokens": 13709,
+      "n_sequences": 50
+    },
+    {
+      "step": 150,
+      "variant": "rtn4_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-150",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-150",
+      "policy_accuracy": 0.62,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.8950584321417316,
+      "alpha_ci95": [
+        0.879607767486861,
+        0.9123334068432694
+      ],
+      "greedy_agreement": 0.853620851807067,
+      "n_tokens": 14886,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2504227284681122,
+        "2": 1.3274727630597554,
+        "3": 1.340313465913269,
+        "5": 1.2940012010233248
+      }
+    },
+    {
+      "step": 150,
+      "variant": "rtn4_no_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-150",
+      "policy_accuracy": 0.62,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.8759905440855712,
+      "alpha_ci95": [
+        0.8600484171051864,
+        0.8942687604546422
+      ],
+      "greedy_agreement": 0.8301088270858524,
+      "n_tokens": 14886,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2378411002687313,
+        "2": 1.301457858424996,
+        "3": 1.3019501016940696,
+        "5": 1.235498927274058
+      }
+    },
+    {
+      "step": 150,
+      "variant": "rtn4_refresh_every_100",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-100",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-150",
+      "policy_accuracy": 0.62,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.8870899528965712,
+      "alpha_ci95": [
+        0.8715327941432882,
+        0.9046367391020129
+      ],
+      "greedy_agreement": 0.8417304850194814,
+      "n_tokens": 14886,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2451648602195775,
+        "2": 1.3165575761231727,
+        "3": 1.324154348355492,
+        "5": 1.2691742102617924
+      }
+    },
+    {
+      "step": 150,
+      "variant": "rtn8_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn8",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-150",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-150",
+      "policy_accuracy": 0.62,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9892494681380247,
+      "alpha_ci95": [
+        0.9876897591607091,
+        0.9910790352531194
+      ],
+      "greedy_agreement": 0.9834072282681714,
+      "n_tokens": 14886,
+      "n_sequences": 50
+    },
+    {
+      "step": 150,
+      "variant": "nf4_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "nf4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-150",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-150",
+      "policy_accuracy": 0.62,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9182973654379403,
+      "alpha_ci95": [
+        0.9069117031616376,
+        0.9316361050813591
+      ],
+      "greedy_agreement": 0.885664382641408,
+      "n_tokens": 14886,
+      "n_sequences": 50
+    },
+    {
+      "step": 150,
+      "variant": "qwen0.5b_fixed",
+      "draft_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "quant": "none",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-150",
+      "policy_accuracy": 0.62,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.8028139311444387,
+      "alpha_ci95": [
+        0.7758501682634117,
+        0.8346712558026975
+      ],
+      "greedy_agreement": 0.7674324869004434,
+      "n_tokens": 14886,
+      "n_sequences": 50,
+      "cost_ratio": 0.41558036858884506,
+      "predicted_speedup": {
+        "1": 1.273551096884465,
+        "2": 1.3364878841581156,
+        "3": 1.3195761208773122,
+        "5": 1.2065436540173766
+      }
+    },
+    {
+      "step": 150,
+      "variant": "bf16_no_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "none",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-150",
+      "policy_accuracy": 0.62,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9482445128098878,
+      "alpha_ci95": [
+        0.9439491385513904,
+        0.9527877860913692
+      ],
+      "greedy_agreement": 0.9292623941958887,
+      "n_tokens": 14886,
+      "n_sequences": 50
+    },
+    {
+      "step": 200,
+      "variant": "rtn4_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-200",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-200",
+      "policy_accuracy": 0.54,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9006838553669109,
+      "alpha_ci95": [
+        0.8840063552910465,
+        0.9178556240200889
+      ],
+      "greedy_agreement": 0.8761520737327189,
+      "n_tokens": 12152,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2541345702449727,
+        "2": 1.3352160932768642,
+        "3": 1.3518317387370415,
+        "5": 1.3118622061014298
+      }
+    },
+    {
+      "step": 200,
+      "variant": "rtn4_no_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-200",
+      "policy_accuracy": 0.54,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.8877560855370749,
+      "alpha_ci95": [
+        0.8709264218753827,
+        0.9057054266765844
+      ],
+      "greedy_agreement": 0.8642198815009875,
+      "n_tokens": 12152,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.245604396742427,
+        "2": 1.3174676466483912,
+        "3": 1.3254981752569284,
+        "5": 1.2712286110788538
+      }
+    },
+    {
+      "step": 200,
+      "variant": "rtn4_refresh_every_100",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-200",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-200",
+      "policy_accuracy": 0.54,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9006838553669109,
+      "alpha_ci95": [
+        0.8840063552910465,
+        0.9178556240200889
+      ],
+      "greedy_agreement": 0.8761520737327189,
+      "n_tokens": 12152,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2541345702449727,
+        "2": 1.3352160932768642,
+        "3": 1.3518317387370415,
+        "5": 1.3118622061014298
+      }
+    },
+    {
+      "step": 200,
+      "variant": "rtn8_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn8",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-200",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-200",
+      "policy_accuracy": 0.54,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9898596965144385,
+      "alpha_ci95": [
+        0.9881694474162372,
+        0.9916088515805087
+      ],
+      "greedy_agreement": 0.9860928242264648,
+      "n_tokens": 12152,
+      "n_sequences": 50
+    },
+    {
+      "step": 200,
+      "variant": "nf4_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "nf4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-200",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-200",
+      "policy_accuracy": 0.54,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9219237340760121,
+      "alpha_ci95": [
+        0.9101038226191862,
+        0.9342033375305974
+      ],
+      "greedy_agreement": 0.9041310072416063,
+      "n_tokens": 12152,
+      "n_sequences": 50
+    },
+    {
+      "step": 200,
+      "variant": "qwen0.5b_fixed",
+      "draft_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "quant": "none",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-200",
+      "policy_accuracy": 0.54,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.816649514487733,
+      "alpha_ci95": [
+        0.7857703262708993,
+        0.8477014647662517
+      ],
+      "greedy_agreement": 0.799456879526004,
+      "n_tokens": 12152,
+      "n_sequences": 50,
+      "cost_ratio": 0.41558036858884506,
+      "predicted_speedup": {
+        "1": 1.2833248855370205,
+        "2": 1.3562795955469342,
+        "3": 1.3478201447395322,
+        "5": 1.246371064141471
+      }
+    },
+    {
+      "step": 200,
+      "variant": "bf16_no_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "none",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-200",
+      "policy_accuracy": 0.54,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9555839660373309,
+      "alpha_ci95": [
+        0.9518700513883116,
+        0.9597082682803895
+      ],
+      "greedy_agreement": 0.9478275181040158,
+      "n_tokens": 12152,
+      "n_sequences": 50
+    },
+    {
+      "step": 250,
+      "variant": "rtn4_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-250",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-250",
+      "policy_accuracy": 0.5,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9040496525378344,
+      "alpha_ci95": [
+        0.8897422312078644,
+        0.9190734142171532
+      ],
+      "greedy_agreement": 0.8824029229331294,
+      "n_tokens": 11769,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2563554354228241,
+        "2": 1.339863974134749,
+        "3": 1.3587673059203071,
+        "5": 1.3226828332331164
+      }
+    },
+    {
+      "step": 250,
+      "variant": "rtn4_no_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-250",
+      "policy_accuracy": 0.5,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.8931648098163408,
+      "alpha_ci95": [
+        0.8783841975807205,
+        0.9083705378802744
+      ],
+      "greedy_agreement": 0.8733112413968901,
+      "n_tokens": 11769,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2491732533307531,
+        "2": 1.3248732239773693,
+        "3": 1.3364568254959883,
+        "5": 1.28805137423407
+      }
+    },
+    {
+      "step": 250,
+      "variant": "rtn4_refresh_every_100",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-200",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-250",
+      "policy_accuracy": 0.5,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9014818744333672,
+      "alpha_ci95": [
+        0.8868556945592989,
+        0.9163626299158416
+      ],
+      "greedy_agreement": 0.8801937292888096,
+      "n_tokens": 11769,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2546611298283206,
+        "2": 1.3363170811312333,
+        "3": 1.3534731559134447,
+        "5": 1.314418616508299
+      }
+    },
+    {
+      "step": 250,
+      "variant": "rtn8_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn8",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-250",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-250",
+      "policy_accuracy": 0.5,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9899707858691514,
+      "alpha_ci95": [
+        0.9884782652266844,
+        0.9916072931871563
+      ],
+      "greedy_agreement": 0.9863199932024811,
+      "n_tokens": 11769,
+      "n_sequences": 50
+    },
+    {
+      "step": 250,
+      "variant": "nf4_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "nf4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-250",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-250",
+      "policy_accuracy": 0.5,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9255810693122889,
+      "alpha_ci95": [
+        0.9141839665782072,
+        0.9374366627168191
+      ],
+      "greedy_agreement": 0.9108675333503271,
+      "n_tokens": 11769,
+      "n_sequences": 50
+    },
+    {
+      "step": 250,
+      "variant": "qwen0.5b_fixed",
+      "draft_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "quant": "none",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-250",
+      "policy_accuracy": 0.5,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.8242756803617753,
+      "alpha_ci95": [
+        0.7986843877282133,
+        0.8511402511253323
+      ],
+      "greedy_agreement": 0.812558416178095,
+      "n_tokens": 11769,
+      "n_sequences": 50,
+      "cost_ratio": 0.41558036858884506,
+      "predicted_speedup": {
+        "1": 1.2887121924277234,
+        "2": 1.3672781568353882,
+        "3": 1.363639104957058,
+        "5": 1.2690061942725206
+      }
+    },
+    {
+      "step": 250,
+      "variant": "bf16_no_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "none",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-250",
+      "policy_accuracy": 0.5,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9624385407508023,
+      "alpha_ci95": [
+        0.958995773719044,
+        0.9656964339996998
+      ],
+      "greedy_agreement": 0.9557311581272835,
+      "n_tokens": 11769,
+      "n_sequences": 50
+    },
+    {
+      "step": 300,
+      "variant": "rtn4_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-300",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-300",
+      "policy_accuracy": 0.6,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9154365547713056,
+      "alpha_ci95": [
+        0.9016776970969472,
+        0.9285895407295534
+      ],
+      "greedy_agreement": 0.8985939171633807,
+      "n_tokens": 13086,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2638688931178905,
+        "2": 1.3556710307644313,
+        "3": 1.382476577716357,
+        "5": 1.3600466756698595
+      }
+    },
+    {
+      "step": 300,
+      "variant": "rtn4_no_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-300",
+      "policy_accuracy": 0.6,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.8995264068794746,
+      "alpha_ci95": [
+        0.8850044034147193,
+        0.9134523461264663
+      ],
+      "greedy_agreement": 0.8841510010698457,
+      "n_tokens": 13086,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2533708471474818,
+        "2": 1.3336203326049814,
+        "3": 1.3494543138704926,
+        "5": 1.3081644240538153
+      }
+    },
+    {
+      "step": 300,
+      "variant": "rtn4_refresh_every_100",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-300",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-300",
+      "policy_accuracy": 0.6,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9154365547713056,
+      "alpha_ci95": [
+        0.9016776970969472,
+        0.9285895407295534
+      ],
+      "greedy_agreement": 0.8985939171633807,
+      "n_tokens": 13086,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2638688931178905,
+        "2": 1.3556710307644313,
+        "3": 1.382476577716357,
+        "5": 1.3600466756698595
+      }
+    },
+    {
+      "step": 300,
+      "variant": "rtn8_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn8",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-300",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-300",
+      "policy_accuracy": 0.6,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9911546568686165,
+      "alpha_ci95": [
+        0.9896486184712185,
+        0.9925594013473323
+      ],
+      "greedy_agreement": 0.9896836313617606,
+      "n_tokens": 13086,
+      "n_sequences": 50
+    },
+    {
+      "step": 300,
+      "variant": "nf4_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "nf4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-300",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-300",
+      "policy_accuracy": 0.6,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9345574843196645,
+      "alpha_ci95": [
+        0.9237898401432296,
+        0.9448690701324883
+      ],
+      "greedy_agreement": 0.9191502368943909,
+      "n_tokens": 13086,
+      "n_sequences": 50
+    },
+    {
+      "step": 300,
+      "variant": "qwen0.5b_fixed",
+      "draft_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "quant": "none",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-300",
+      "policy_accuracy": 0.6,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.8429741210097952,
+      "alpha_ci95": [
+        0.8166640979767966,
+        0.867243097591014
+      ],
+      "greedy_agreement": 0.8357786947883235,
+      "n_tokens": 13086,
+      "n_sequences": 50,
+      "cost_ratio": 0.41558036858884506,
+      "predicted_speedup": {
+        "1": 1.301921220373385,
+        "2": 1.3945141122006486,
+        "3": 1.4031885639465425,
+        "5": 1.3266276274736268
+      }
+    },
+    {
+      "step": 300,
+      "variant": "bf16_no_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "none",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-300",
+      "policy_accuracy": 0.6,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9588927861184096,
+      "alpha_ci95": [
+        0.9548464504513049,
+        0.9630566189232109
+      ],
+      "greedy_agreement": 0.9523918691731622,
+      "n_tokens": 13086,
+      "n_sequences": 50
+    },
+    {
+      "step": 350,
+      "variant": "rtn4_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-350",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-350",
+      "policy_accuracy": 0.64,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9092898938122246,
+      "alpha_ci95": [
+        0.8904208128315679,
+        0.9287403195678259
+      ],
+      "greedy_agreement": 0.8875124709012304,
+      "n_tokens": 12028,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2598131213078705,
+        "2": 1.3471225074988746,
+        "3": 1.3696311272449426,
+        "5": 1.339731619229862
+      }
+    },
+    {
+      "step": 350,
+      "variant": "rtn4_no_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-350",
+      "policy_accuracy": 0.64,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.8942743643280832,
+      "alpha_ci95": [
+        0.8745228825338063,
+        0.9145614003706122
+      ],
+      "greedy_agreement": 0.8717159960093116,
+      "n_tokens": 12028,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2499053743864554,
+        "2": 1.3263959770548204,
+        "3": 1.3387153384660477,
+        "5": 1.2915338324605223
+      }
+    },
+    {
+      "step": 350,
+      "variant": "rtn4_refresh_every_100",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-300",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-350",
+      "policy_accuracy": 0.64,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9101172498900271,
+      "alpha_ci95": [
+        0.8913490396608854,
+        0.9296734925180774
+      ],
+      "greedy_agreement": 0.8876787495843033,
+      "n_tokens": 12028,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.260359038429302,
+        "2": 1.3482709934850965,
+        "3": 1.3713537028569482,
+        "5": 1.3424460298023566
+      }
+    },
+    {
+      "step": 350,
+      "variant": "rtn8_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn8",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-350",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-350",
+      "policy_accuracy": 0.64,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9907391563697158,
+      "alpha_ci95": [
+        0.9886864649591972,
+        0.9928141704888148
+      ],
+      "greedy_agreement": 0.9872796807449284,
+      "n_tokens": 12028,
+      "n_sequences": 50
+    },
+    {
+      "step": 350,
+      "variant": "nf4_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "nf4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-350",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-350",
+      "policy_accuracy": 0.64,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9300290352885098,
+      "alpha_ci95": [
+        0.9158191219957135,
+        0.9442549269990326
+      ],
+      "greedy_agreement": 0.9153641503159295,
+      "n_tokens": 12028,
+      "n_sequences": 50
+    },
+    {
+      "step": 350,
+      "variant": "qwen0.5b_fixed",
+      "draft_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "quant": "none",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-350",
+      "policy_accuracy": 0.64,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.830927452059493,
+      "alpha_ci95": [
+        0.7981168558137819,
+        0.8636643620249781
+      ],
+      "greedy_agreement": 0.8147655470568673,
+      "n_tokens": 12028,
+      "n_sequences": 50,
+      "cost_ratio": 0.41558036858884506,
+      "predicted_speedup": {
+        "1": 1.2934111638498467,
+        "2": 1.3769232986786724,
+        "3": 1.3775836399162509,
+        "5": 1.289154669346125
+      }
+    },
+    {
+      "step": 350,
+      "variant": "bf16_no_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "none",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-350",
+      "policy_accuracy": 0.64,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9580723509108223,
+      "alpha_ci95": [
+        0.9526896111046171,
+        0.9634946966366021
+      ],
+      "greedy_agreement": 0.9513634852011972,
+      "n_tokens": 12028,
+      "n_sequences": 50
+    },
+    {
+      "step": 400,
+      "variant": "rtn4_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-400",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-400",
+      "policy_accuracy": 0.62,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9123461594440085,
+      "alpha_ci95": [
+        0.8957839197239902,
+        0.9302138853725375
+      ],
+      "greedy_agreement": 0.8946120513449431,
+      "n_tokens": 12231,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2618297472574456,
+        "2": 1.351368385747422,
+        "3": 1.3760043295309572,
+        "5": 1.3497896466365649
+      }
+    },
+    {
+      "step": 400,
+      "variant": "rtn4_no_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-400",
+      "policy_accuracy": 0.62,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.898039231383394,
+      "alpha_ci95": [
+        0.8813654058741994,
+        0.9162424160632917
+      ],
+      "greedy_agreement": 0.8807947019867549,
+      "n_tokens": 12231,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2523895591776866,
+        "2": 1.33157191759761,
+        "3": 1.3464053340590638,
+        "5": 1.3034306398230762
+      }
+    },
+    {
+      "step": 400,
+      "variant": "rtn4_refresh_every_100",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-400",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-400",
+      "policy_accuracy": 0.62,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9123461594440085,
+      "alpha_ci95": [
+        0.8957839197239902,
+        0.9302138853725375
+      ],
+      "greedy_agreement": 0.8946120513449431,
+      "n_tokens": 12231,
+      "n_sequences": 50,
+      "cost_ratio": 0.5155342181466586,
+      "predicted_speedup": {
+        "1": 1.2618297472574456,
+        "2": 1.351368385747422,
+        "3": 1.3760043295309572,
+        "5": 1.3497896466365649
+      }
+    },
+    {
+      "step": 400,
+      "variant": "rtn8_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "rtn8",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-400",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-400",
+      "policy_accuracy": 0.62,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9913427611616039,
+      "alpha_ci95": [
+        0.9896478603206534,
+        0.9931853911899332
+      ],
+      "greedy_agreement": 0.988063118305944,
+      "n_tokens": 12231,
+      "n_sequences": 50
+    },
+    {
+      "step": 400,
+      "variant": "nf4_live_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "nf4",
+      "draft_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-400",
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-400",
+      "policy_accuracy": 0.62,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9329702567414829,
+      "alpha_ci95": [
+        0.9204612069199531,
+        0.9464718422442573
+      ],
+      "greedy_agreement": 0.9154607145777124,
+      "n_tokens": 12231,
+      "n_sequences": 50
+    },
+    {
+      "step": 400,
+      "variant": "qwen0.5b_fixed",
+      "draft_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "quant": "none",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-400",
+      "policy_accuracy": 0.62,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.8323278158120966,
+      "alpha_ci95": [
+        0.8027634417944607,
+        0.8651338305724638
+      ],
+      "greedy_agreement": 0.8189027879977108,
+      "n_tokens": 12231,
+      "n_sequences": 50,
+      "cost_ratio": 0.41558036858884506,
+      "predicted_speedup": {
+        "1": 1.2944004144665389,
+        "2": 1.3789599992617168,
+        "3": 1.380536815304286,
+        "5": 1.2934452004823669
+      }
+    },
+    {
+      "step": 400,
+      "variant": "bf16_no_lora",
+      "draft_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "quant": "none",
+      "draft_adapter": null,
+      "policy_adapter": "/mnt/c/Dev/Projects/DSC180A-Project/checkpoints/grpo-drift-1.5b/checkpoint-400",
+      "policy_accuracy": 0.62,
+      "temperature": 1.0,
+      "draft_sampling": "probabilistic",
+      "alpha": 0.9620959675133681,
+      "alpha_ci95": [
+        0.958792989084933,
+        0.9654229395690435
+      ],
+      "greedy_agreement": 0.9556863706974082,
+      "n_tokens": 12231,
+      "n_sequences": 50
+    }
+  ],
+  "failures": [],
+  "complete": true
+}
