@@ -71,7 +71,10 @@
     "mean_reward": 0.6760416666666667,
     "first_10_reward": 0.68125,
     "last_10_reward": 0.640625,
-    "mean_zero_variance_fraction": 0.3
+    "mean_zero_variance_fraction": 0.3,
+    "mean_logged_kl": 0.008348861823954697,
+    "mean_clipped_fraction": 0.014583333333333334,
+    "sum_committed_step_wall_time_s": 936.6574257770008
   },
   "metrics": [
     {
@@ -526,5 +529,83 @@
       "step": 30,
       "wall_time_s": 34.75347472600015
     }
-  ]
+  ],
+  "resume_replay": null,
+  "unexpected_interruption_resume": null,
+  "scheduled_pause_resume": null,
+  "checkpoint_policy_sha256": {
+    "0": "33a709c4a1a2ebb047b179ad285963549b180f0175a1bb668cd220c2a6bc2552",
+    "30": "6fc0aaea6339fa071dce4771a7e238d3dff888f6a67c51b91dd465faedd0f0e5"
+  },
+  "frozen_reference_sha256": {
+    "0": "33a709c4a1a2ebb047b179ad285963549b180f0175a1bb668cd220c2a6bc2552",
+    "30": "33a709c4a1a2ebb047b179ad285963549b180f0175a1bb668cd220c2a6bc2552"
+  },
+  "provenance": {
+    "config": {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "training_subset": "data/gsm8k_train_mixed.json",
+      "seed": 0,
+      "max_steps": 30,
+      "save_steps": 30,
+      "num_generations": 8,
+      "per_device_train_batch_size": 2,
+      "gradient_accumulation_steps": 16,
+      "max_completion_length": 512,
+      "max_model_len": 2048,
+      "temperature": 1.0,
+      "top_p": 1.0,
+      "learning_rate": 5e-05,
+      "beta": 0.04,
+      "warmup_ratio": 0.05,
+      "loss_type": "grpo",
+      "optimizer": "adamw_torch",
+      "lr_scheduler_type": "linear",
+      "weight_decay": 0.0,
+      "max_grad_norm": 1.0,
+      "gradient_checkpointing": true,
+      "checkpoint_use_reentrant": false,
+      "tf32": true,
+      "cache_implementation": "dynamic",
+      "logging_steps": 1,
+      "save_only_model": false,
+      "lora_r": 16,
+      "lora_alpha": 32,
+      "lora_dropout": 0.0,
+      "lora_target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ],
+      "use_vllm": false,
+      "vllm_gpu_memory_utilization": 0.1,
+      "output_dir": "checkpoints/grpo-drift-pilot-5e-5",
+      "results_dir": "results/grpo-drift-pilot-5e-5"
+    },
+    "source_sha256": {
+      "run.py": "f788a210165586bd3f3a3973587dd9253501ebb76166cd40027118f337fcabb1",
+      "src/train_grpo.py": "d8da97d301d48302e8ff63feebb9bb7fa004821c99fd7d047461fc9a947bc079",
+      "src/data.py": "207245eb18ce55dd752e4274d25976c049a0f79ec205ede220c1fc985ed90750",
+      "src/reward.py": "75c79de0e9b22e8693423ed67dc4767334c4b5f2710dea1faa3f5d6583eea6cd",
+      "src/experiments.py": "04b86158352d0d0a51e54b2fbfede9355e4650f939f35b6e64c3d550d753f239",
+      "requirements.txt": "5c30d816cedfff63cb4500ffa9d44e41ad56dc1e5158c715181cfbf75181aff1",
+      "requirements-gpu-lock.txt": "0466693c4b251a8dba77f6499e74053fff4d771cf129a5f7c707bce42114e0ff",
+      "src/training_subset.py": "b27dce75d216c90df2b7fa989ef1653a63c562e0637fc8e6a67e2647ebe500f2",
+      "data/gsm8k_train_mixed.json": "b3c058a6503e6460ed57a80873c41a5b8d65d1d0ec6e35518d84c238cf4fd54a"
+    },
+    "packages": {
+      "torch": "2.13.0",
+      "vllm": "0.32.0",
+      "transformers": "5.19.0",
+      "datasets": "4.7.0",
+      "trl": "1.17.1",
+      "peft": "0.21.2"
+    },
+    "source_commit": "9b714b404ccba1368e725c9add4be9d628913812"
+  }
 }
