@@ -264,3 +264,42 @@ python scripts/audit-drift-study.py drift-1.5b
 
 [Exact 1.5B drift audit](drift-1.5b.json) preserves the token counts, full
 norm measurements, training logs, and archive hashes.
+
+## End-to-end vLLM checkpoint benchmarks
+
+Each merged BF16 checkpoint uses the same 100 held-out GSM8K questions
+in both arms. The fixed 0.5B draft uses two speculative tokens, temperature
+one, and concurrency one. Both arms use optimized execution and an excluded
+warmup at a 0.55 GPU memory budget and 2,048-token context. The audit
+recomputed correctness from all 18 completion archives.
+
+| Step | Baseline tok/s | Speculative tok/s | Speedup | Acceptance | Mean length | Accuracy, baseline / speculative |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 163.10 | 143.60 | 0.880× | 78.95% | 2.579 | 57% / 50% |
+| 50 | 164.26 | 157.87 | 0.961× | 83.57% | 2.671 | 71% / 68% |
+| 100 | 163.57 | 164.37 | 1.005× | 81.97% | 2.639 | 73% / 67% |
+| 150 | 164.17 | 152.16 | 0.927× | 81.74% | 2.635 | 73% / 73% |
+| 200 | 164.06 | 153.55 | 0.936× | 80.74% | 2.615 | 76% / 72% |
+| 250 | 164.26 | 155.94 | 0.949× | 81.79% | 2.636 | 75% / 74% |
+| 300 | 164.61 | 149.20 | 0.906× | 82.26% | 2.645 | 77% / 78% |
+| 350 | 164.03 | 151.16 | 0.922× | 82.38% | 2.648 | 69% / 71% |
+| 400 | 163.56 | 154.42 | 0.944× | 81.98% | 2.640 | 73% / 75% |
+
+The fixed draft's acceptance was higher at the final checkpoint than at
+step zero, consistent with the teacher-forced comparison. End-to-end
+throughput stayed close to or below baseline, with one result within half a
+percent of break-even. At step 400, the model predicted 1.379× for two draft
+tokens from the standalone draft cost and teacher-forced acceptance, while
+vLLM measured 0.944×. The simple cost model omits the actual costs of
+multi-token verification and engine orchestration, and its inputs use
+separately sampled workloads. It cannot establish actual speedup.
+
+![Measured checkpoint acceptance, throughput, and accuracy](vllm-checkpoints.png)
+
+```bash
+python run.py staleness --config config/staleness_drift.json
+python scripts/audit-drift-study.py staleness
+```
+
+[vLLM checkpoint audit](vllm-checkpoints.json) has actual counts, times,
+draft/prompt hashes, and hashes of the local completion archives.

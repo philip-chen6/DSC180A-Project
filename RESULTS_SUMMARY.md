@@ -14,6 +14,8 @@ Every speedup uses the corresponding baseline for its own profile.
 | Warmed 3B sweep, concurrency 32, two draft tokens | 1908.57 | 2121.33 | 1.111× | [Batch sweep](benchmarks/rtx5070-batch-sweep/summary.json) |
 | 3B LoRA checkpoint zero, fixed draft | 84.65 | 125.35 | 1.481× | [3B checkpoint results](benchmarks/rtx5070-grpo/checkpoint-summary.json) |
 | 3B LoRA checkpoint 100, fixed draft | 84.67 | 128.90 | 1.522× | [3B checkpoint results](benchmarks/rtx5070-grpo/checkpoint-summary.json) |
+| 1.5B LoRA checkpoint zero, fixed draft | 163.10 | 143.60 | 0.880× | [1.5B vLLM checkpoint audit](benchmarks/rtx5070-grpo-drift/vllm-checkpoints.json) |
+| 1.5B LoRA checkpoint 400, fixed draft | 163.56 | 154.42 | 0.944× | [1.5B vLLM checkpoint audit](benchmarks/rtx5070-grpo-drift/vllm-checkpoints.json) |
 
 Use the warmed sweep's own controls when comparing concurrency. Historical
 profiles changed model size, proposal sampling, execution mode, warmup, or
@@ -28,6 +30,7 @@ other engine settings. They do not form one controlled ablation.
 - [1.5B training reward and signal](benchmarks/rtx5070-grpo-drift/training-reward-and-signal.png) shows online reward and identical-reward groups over the full run.
 - [Teacher-forced acceptance](benchmarks/rtx5070-grpo-drift/teacher-forced-acceptance.png) compares seven drafts on shared prefixes within each checkpoint.
 - [1.5B exact policy drift](benchmarks/rtx5070-grpo-drift/drift-1.5b.png) compares the 400-step policy with its own BF16 base.
+- [1.5B vLLM checkpoint timings](benchmarks/rtx5070-grpo-drift/vllm-checkpoints.png) plots acceptance, speedup, and numeric-answer accuracy on the fixed test set.
 
 ## Claims we can make
 
@@ -38,6 +41,7 @@ other engine settings. They do not form one controlled ablation.
 - The 1.5B run completed 400 steps. Identical-reward groups fell to 39.5% compared with 79% in the prior 3B setup. The recipe also changed the model, group size, question selection, and learning rate. [Training audit](benchmarks/rtx5070-grpo-drift/training.json)
 - At step 400, teacher-forced acceptance was 96.21% against the original BF16 base, 83.23% for the fixed 0.5B draft, and 91.23% versus 89.80% for RTN4 with versus without the live adapter. [Acceptance audit](benchmarks/rtx5070-grpo-drift/teacher-forced-acceptance.json)
 - The final 1.5B checkpoint reached 0.01587 KL and 3.91% TV. The policy drifted, but the separate 0.5B draft gained agreement on the sampled evaluation prefixes. [Drift audit](benchmarks/rtx5070-grpo-drift/drift-1.5b.json)
+- For the 1.5B target, measured vLLM acceptance rose from 78.95% to 81.98%. Actual throughput stayed at or below break-even within the resolution of these runs, despite the simplified model predicting 1.379× at the final checkpoint. [Timing and acceptance results](benchmarks/rtx5070-grpo-drift/vllm-checkpoints.json)
 
 ## Claims we cannot make
 
