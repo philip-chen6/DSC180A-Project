@@ -13,7 +13,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.experiments import read_json, validate_archive, write_json
+from src.experiments import fingerprint, read_json, validate_archive, write_json
 from src.reward import reward
 from src.staleness import file_hash
 
@@ -294,10 +294,51 @@ def audit_selfspec_check(exit_code):
     print(payload["status"])
 
 
+def audit_sampled_seeds():
+    path = DESTINATION / "sampled-seeds.json"
+    report = read_json(path)
+    assert report["complete"] and [row["seed"] for row in report["rows"]] == [0, 1, 2]
+    archives = {}
+    shared_configs = {}
+    for row in report["rows"]:
+        seed = row["seed"]
+        directory = ROOT / (f"results/grpo-drift-seeds/seed-{seed}" if seed else "results/batch_sweep")
+        source = read_json(ROOT / row["source"])
+        for mode, label in (("baseline", "baseline_bs1"), ("specdec", "specdec_g2_bs1")):
+            case = directory / label
+            archive = case / "outputs.json"
+            config = read_json(case / "config.json")
+            common = {key: value for key, value in config.items() if key not in ("seed", "results_path")}
+            assert config["seed"] == seed and common == shared_configs.setdefault(mode, common)
+            record = validate_archive(read_json(archive), config)
+            stats = record["stats"]
+            assert stats == source["runs"][label]["stats"]
+            assert row[f"{mode}_tokens_per_sec"] == stats["tokens_per_sec"]
+            assert row[f"{mode}_accuracy"] == stats["accuracy"]
+            questions = [(item["question"], item["answer"]) for item in record["examples"]]
+            assert fingerprint(questions) == source["questions_sha256"]
+            relative = archive.relative_to(ROOT).as_posix()
+            archives[relative] = file_hash(archive)
+            if seed == 0:
+                assert archives[relative] == source["source_archive_sha256"][relative]
+            if mode == "specdec":
+                assert row["acceptance_rate"] == stats["acceptance_rate"]
+                assert row["mean_acceptance_length"] == stats["mean_acceptance_length"]
+        assert math.isclose(row["speedup"], row["specdec_tokens_per_sec"] / row["baseline_tokens_per_sec"])
+        row["question_hash"] = source["questions_sha256"]
+    assert len({row["question_hash"] for row in report["rows"]}) == len(report["rows"])
+    for key, aggregate in report["aggregate"].items():
+        values = [row[key] for row in report["rows"]]
+        assert aggregate == {"mean": statistics.mean(values), "sample_std": statistics.stdev(values)}
+    write_json(path, dict(report, archive_sha256=archives))
+    print(f"Audited {len(archives)} matched seed archives")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=("drift-3b", "cost", "cost-adapted", "filter", "pilot", "train",
-                                         "drift-1.5b", "staleness", "staleness-seed", "acceptance", "selfspec-check"))
+                                         "drift-1.5b", "staleness", "staleness-seed", "acceptance", "selfspec-check",
+                                         "sampled-seeds"))
     parser.add_argument("--rate", choices=("5e-5", "1e-4"), default="5e-5")
     parser.add_argument("--exit-code", type=int)
     args = parser.parse_args()
@@ -317,7 +358,7 @@ def main():
         audit_selfspec_check(args.exit_code)
     else:
         {"cost": audit_cost, "filter": audit_filter, "staleness": audit_staleness,
-         "acceptance": audit_acceptance}[args.phase]()
+         "acceptance": audit_acceptance, "sampled-seeds": audit_sampled_seeds}[args.phase]()
 
 
 if __name__ == "__main__":

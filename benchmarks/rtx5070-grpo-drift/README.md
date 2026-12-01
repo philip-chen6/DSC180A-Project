@@ -2,7 +2,9 @@
 
 Runs use the locked RTX 5070 WSL2 environment in the [setup guide](../../README.md).
 The [captured environment](environment.json) records the detected SM120 GPU,
-driver, WSL kernel, Python, and package versions.
+driver, WSL kernel, Python, and package versions. The runs used Ubuntu 24.04.5,
+Python 3.12.3, NVIDIA driver 621.01, PyTorch 2.13.0, vLLM 0.32.0,
+Transformers 5.19.0, TRL 1.17.1, and PEFT 0.21.2.
 The first phase reuses the five 3B BF16 LoRA checkpoints from the
 [earlier GRPO study](../rtx5070-grpo/README.md). Later phases use a separately
 trained 1.5B policy and compare fixed, refreshed, and live-adapter drafts.
@@ -322,3 +324,32 @@ and log hash. The startup failure left greedy agreement and draft adapter
 routing untested. The sampled run required a passing greedy check and was
 skipped. This stack produced no end-to-end AWQ speculative acceptance or
 throughput measurement.
+
+## Sampled 3B replication across seeds
+
+The serial, warmed concurrency sweep supplied seed zero. Seeds one and two
+repeat that profile using the BF16 3B target, fixed 0.5B draft, two probabilistic
+proposals, temperature and top-p both one, and 200 held-out questions per seed.
+Both arms use optimized execution, 2,048-token context, and a 0.70 GPU memory
+budget. The seed changes the question subset and sampling randomness. Each
+baseline and speculative pair uses identical questions and decoding settings.
+
+| Seed | Baseline tok/s | Speculative tok/s | Speedup | Mean acceptance length | Acceptance | Accuracy, baseline / speculative |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 85.14 | 124.76 | 1.465× | 2.603 | 80.14% | 78.5% / 80.0% |
+| 1 | 88.77 | 138.38 | 1.559× | 2.612 | 80.60% | 81.5% / 80.5% |
+| 2 | 91.71 | 136.28 | 1.486× | 2.597 | 79.86% | 82.0% / 79.0% |
+| Mean ± sample SD | 88.54 ± 3.29 | 133.14 ± 7.33 | 1.503× ± 0.049× | 2.604 ± 0.007 | 80.20% ± 0.37 pp | 80.67% ± 1.89 pp / 79.83% ± 0.76 pp |
+
+Mean acceptance length includes the target token emitted after verification.
+The speedup mean averages the three pairwise ratios. All three pairs accelerated.
+Accuracy varied across these sampled question sets and completions. The three
+replicates provide a spread estimate for this profile.
+
+```bash
+python scripts/run-sampled-seeds.py
+python scripts/audit-drift-study.py sampled-seeds
+```
+
+The [seed summary](sampled-seeds.json) records the six archive hashes, paired
+question fingerprints, exact measurements, and the aggregate statistics.

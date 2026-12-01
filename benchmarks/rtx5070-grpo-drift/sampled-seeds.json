@@ -1,0 +1,86 @@
+{
+  "complete": true,
+  "rows": [
+    {
+      "batch_size": 1,
+      "draft_length": 2,
+      "baseline_tokens_per_sec": 85.1428418779125,
+      "specdec_tokens_per_sec": 124.7634840729887,
+      "speedup": 1.4653431964590609,
+      "mean_acceptance_length": 2.602739726027397,
+      "acceptance_rate": 0.8013698630136986,
+      "baseline_accuracy": 0.785,
+      "specdec_accuracy": 0.8,
+      "seed": 0,
+      "source": "benchmarks/rtx5070-batch-sweep/summary.json",
+      "question_hash": "91638552e15bc1c74c158058e2fc555c2d38a9413f3176bb4e1fc798c215831a"
+    },
+    {
+      "batch_size": 1,
+      "draft_length": 2,
+      "baseline_tokens_per_sec": 88.76981109410299,
+      "specdec_tokens_per_sec": 138.38040332492793,
+      "speedup": 1.5588678360285548,
+      "mean_acceptance_length": 2.6120463228271253,
+      "acceptance_rate": 0.8060231614135626,
+      "baseline_accuracy": 0.815,
+      "specdec_accuracy": 0.805,
+      "seed": 1,
+      "source": "results/grpo-drift-seeds/seed-1/summary.json",
+      "question_hash": "77f29ee7ef20766118b5a3b4726bd55d7d5393fc235d176d260fa0fa1ddf42fe"
+    },
+    {
+      "batch_size": 1,
+      "draft_length": 2,
+      "baseline_tokens_per_sec": 91.7092137881242,
+      "specdec_tokens_per_sec": 136.28456903011565,
+      "speedup": 1.4860510018652422,
+      "mean_acceptance_length": 2.5972813721486494,
+      "acceptance_rate": 0.7986406860743247,
+      "baseline_accuracy": 0.82,
+      "specdec_accuracy": 0.79,
+      "seed": 2,
+      "source": "results/grpo-drift-seeds/seed-2/summary.json",
+      "question_hash": "8b058c414462bbfaa5968593e6c3fa9e1d4b53755c0997fbd7c3b1f9ebca3878"
+    }
+  ],
+  "aggregate": {
+    "baseline_tokens_per_sec": {
+      "mean": 88.5406222533799,
+      "sample_std": 3.2891800892225875
+    },
+    "specdec_tokens_per_sec": {
+      "mean": 133.14281880934408,
+      "sample_std": 7.33198938322655
+    },
+    "speedup": {
+      "mean": 1.5034206781176194,
+      "sample_std": 0.04912223316875195
+    },
+    "mean_acceptance_length": {
+      "mean": 2.6040224736677238,
+      "sample_std": 0.0074655892778822215
+    },
+    "acceptance_rate": {
+      "mean": 0.802011236833862,
+      "sample_std": 0.0037327946389410414
+    },
+    "baseline_accuracy": {
+      "mean": 0.8066666666666666,
+      "sample_std": 0.018929694486000865
+    },
+    "specdec_accuracy": {
+      "mean": 0.7983333333333333,
+      "sample_std": 0.00763762615825974
+    }
+  },
+  "note": "Seed controls both held-out question selection and token sampling.",
+  "archive_sha256": {
+    "results/batch_sweep/baseline_bs1/outputs.json": "0c783596b041cfff99fe015ce0fd71da4f5412530fcd0cea1d3b439a73c6df1d",
+    "results/batch_sweep/specdec_g2_bs1/outputs.json": "639beaacf1d5ea14a863151e2139957f0478f5f8221c2eab2d8e24be21645f6b",
+    "results/grpo-drift-seeds/seed-1/baseline_bs1/outputs.json": "3e018c534310b4fd3ac807175b13069d4a3578f74d7795359e650ab681c2d0e6",
+    "results/grpo-drift-seeds/seed-1/specdec_g2_bs1/outputs.json": "afdd01a36fd712e075713652f81748b2f3b3b51fb0ba4b8abca389942e297782",
+    "results/grpo-drift-seeds/seed-2/baseline_bs1/outputs.json": "2b4d16820ab539762d0a4665fa2c02c09c5ed838d5e05fa1c48c6531c9ebfbcc",
+    "results/grpo-drift-seeds/seed-2/specdec_g2_bs1/outputs.json": "ebdafd5d3f4ceb184539d381a2c46319facb9eb44068e34f70320089bb65bb40"
+  }
+}

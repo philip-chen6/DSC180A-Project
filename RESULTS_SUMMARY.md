@@ -12,6 +12,7 @@ Every speedup uses the corresponding baseline for its own profile.
 | 3B optimized sampling, two draft tokens | 81.60 | 118.87 | 1.457× | [GPU inference summary](benchmarks/rtx5070-gsm8k/summary.json) |
 | Warmed 3B sweep, concurrency one, two draft tokens | 85.14 | 124.76 | 1.465× | [Batch sweep](benchmarks/rtx5070-batch-sweep/summary.json) |
 | Warmed 3B sweep, concurrency 32, two draft tokens | 1908.57 | 2121.33 | 1.111× | [Batch sweep](benchmarks/rtx5070-batch-sweep/summary.json) |
+| Warmed 3B sampling, concurrency one, three seeds | 88.54 ± 3.29 | 133.14 ± 7.33 | 1.503× ± 0.049× | [Seed audit](benchmarks/rtx5070-grpo-drift/sampled-seeds.json) |
 | 3B LoRA checkpoint zero, fixed draft | 84.65 | 125.35 | 1.481× | [3B checkpoint results](benchmarks/rtx5070-grpo/checkpoint-summary.json) |
 | 3B LoRA checkpoint 100, fixed draft | 84.67 | 128.90 | 1.522× | [3B checkpoint results](benchmarks/rtx5070-grpo/checkpoint-summary.json) |
 | 1.5B LoRA checkpoint zero, fixed draft | 163.10 | 143.60 | 0.880× | [1.5B vLLM checkpoint audit](benchmarks/rtx5070-grpo-drift/vllm-checkpoints.json) |
@@ -35,6 +36,7 @@ other engine settings. They do not form one controlled ablation.
 ## Claims we can make
 
 - Two-token speculation accelerated sampled 3B inference at every tested cap. Its relative gain shrank with concurrency even though acceptance stayed near 80%.
+- The warmed, serial 3B profile accelerated every seed. Across three 200-question pairs, speedup averaged 1.503× ± 0.049× and acceptance averaged 80.20% ± 0.37 percentage points, both mean ± sample SD. [Seed audit](benchmarks/rtx5070-grpo-drift/sampled-seeds.json)
 - The short 3B LoRA run finished with fixed-draft acceptance of 81.20%, versus 80.51% at step zero. The measured regime showed no sustained drop.
 - At the final 3B checkpoint, mean policy KL was 0.00360 nats and TV was 1.24% over the sampled completion positions. The summed scaled LoRA update norm was 0.0394% of the corresponding base-weight norm. [Drift audit](benchmarks/rtx5070-grpo-drift/drift-3b.json)
 - Standalone draft time per token relative to the 1.5B BF16 target was 0.516× for AWQ, 0.528× for GPTQ, and 0.416× for the 0.5B draft. Both quantized candidates ran with Marlin. [Draft cost audit](benchmarks/rtx5070-grpo-drift/draft-cost.json)
