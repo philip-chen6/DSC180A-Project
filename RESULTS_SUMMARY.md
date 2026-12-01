@@ -27,6 +27,7 @@ other engine settings. They do not form one controlled ablation.
 - [3B exact policy drift](benchmarks/rtx5070-grpo-drift/drift-3b.png) plots KL, TV, LoRA norm, and fixed-draft acceptance across checkpoints.
 - [1.5B training reward and signal](benchmarks/rtx5070-grpo-drift/training-reward-and-signal.png) shows online reward and identical-reward groups over the full run.
 - [Teacher-forced acceptance](benchmarks/rtx5070-grpo-drift/teacher-forced-acceptance.png) compares seven drafts on shared prefixes within each checkpoint.
+- [1.5B exact policy drift](benchmarks/rtx5070-grpo-drift/drift-1.5b.png) compares the 400-step policy with its own BF16 base.
 
 ## Claims we can make
 
@@ -36,6 +37,7 @@ other engine settings. They do not form one controlled ablation.
 - Standalone draft time per token relative to the 1.5B BF16 target was 0.516× for AWQ, 0.528× for GPTQ, and 0.416× for the 0.5B draft. Both quantized candidates ran with Marlin. [Draft cost audit](benchmarks/rtx5070-grpo-drift/draft-cost.json)
 - The 1.5B run completed 400 steps. Identical-reward groups fell to 39.5% compared with 79% in the prior 3B setup. The recipe also changed the model, group size, question selection, and learning rate. [Training audit](benchmarks/rtx5070-grpo-drift/training.json)
 - At step 400, teacher-forced acceptance was 96.21% against the original BF16 base, 83.23% for the fixed 0.5B draft, and 91.23% versus 89.80% for RTN4 with versus without the live adapter. [Acceptance audit](benchmarks/rtx5070-grpo-drift/teacher-forced-acceptance.json)
+- The final 1.5B checkpoint reached 0.01587 KL and 3.91% TV. The policy drifted, but the separate 0.5B draft gained agreement on the sampled evaluation prefixes. [Drift audit](benchmarks/rtx5070-grpo-drift/drift-1.5b.json)
 
 ## Claims we cannot make
 

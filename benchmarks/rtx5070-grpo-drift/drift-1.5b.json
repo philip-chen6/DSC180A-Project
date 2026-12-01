@@ -1,0 +1,2959 @@
+{
+  "provenance": {
+    "config": {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "adapter_dir": "checkpoints/grpo-drift-1.5b",
+      "steps": [
+        0,
+        50,
+        100,
+        150,
+        200,
+        250,
+        300,
+        350,
+        400
+      ],
+      "n_prompts": 50,
+      "max_tokens": 512,
+      "seed": 0,
+      "batch_size": 8,
+      "temperature": 1.0,
+      "trainer_log": "results/grpo-drift-1.5b/metrics.jsonl",
+      "output_dir": "results/policy-drift-1.5b"
+    },
+    "source_sha256": {
+      "scripts/measure-policy-drift.py": "40570358e9136d912b556507e6cd90f8fa59363fc4b1966a0afeab4d95d52a60",
+      "src/data.py": "207245eb18ce55dd752e4274d25976c049a0f79ec205ede220c1fc985ed90750",
+      "src/selfspec.py": "e9c5caaf3ea1e9404e04510357c19738520f05d4c5f4fd9cd960a4dd69e2d3a0"
+    },
+    "packages": {
+      "torch": "2.13.0",
+      "vllm": "0.32.0",
+      "transformers": "5.19.0",
+      "datasets": "4.7.0",
+      "trl": "1.17.1",
+      "peft": "0.21.2"
+    },
+    "source_commit": "284eb355265d0355025b5e861d655fd9014c06d8"
+  },
+  "questions_sha256": "67ee963369e36f47e3396803b6753091fc8d30e80b629598139c752f9dfacbfe",
+  "mean_definition": "Token-weighted means on policy-sampled held-out rollouts, including generated EOS.",
+  "acceptance_note": "End-to-end acceptance uses its separately recorded held-out question set.",
+  "rows": [
+    {
+      "step": 0,
+      "n_sequences": 50,
+      "n_tokens": 11600,
+      "mean_kl": 0.0,
+      "mean_tv": 0.0,
+      "relative_lora_update": 0.0,
+      "sum_ba_frobenius": 0.0,
+      "sum_scaled_delta_frobenius": 0.0,
+      "wall_time_s": 92.57931292400008
+    },
+    {
+      "step": 50,
+      "n_sequences": 50,
+      "n_tokens": 13250,
+      "mean_kl": 0.026565717699111632,
+      "mean_tv": 0.04457400189705615,
+      "relative_lora_update": 0.001735183119332309,
+      "sum_ba_frobenius": 10.61731046378441,
+      "sum_scaled_delta_frobenius": 21.23462092756882,
+      "wall_time_s": 131.8790035689999
+    },
+    {
+      "step": 100,
+      "n_sequences": 50,
+      "n_tokens": 12696,
+      "mean_kl": 0.01899489315588904,
+      "mean_tv": 0.04098718523694274,
+      "relative_lora_update": 0.0025593430946028277,
+      "sum_ba_frobenius": 15.660214715088491,
+      "sum_scaled_delta_frobenius": 31.320429430176983,
+      "wall_time_s": 132.82853124799976
+    },
+    {
+      "step": 150,
+      "n_sequences": 50,
+      "n_tokens": 14461,
+      "mean_kl": 0.02767597778989652,
+      "mean_tv": 0.05071698995260074,
+      "relative_lora_update": 0.0030540148540832224,
+      "sum_ba_frobenius": 18.687032801061353,
+      "sum_scaled_delta_frobenius": 37.374065602122705,
+      "wall_time_s": 151.8645429090002
+    },
+    {
+      "step": 200,
+      "n_sequences": 50,
+      "n_tokens": 11514,
+      "mean_kl": 0.018343058908923387,
+      "mean_tv": 0.04073378059534882,
+      "relative_lora_update": 0.0033234430329249984,
+      "sum_ba_frobenius": 20.33562112040595,
+      "sum_scaled_delta_frobenius": 40.6712422408119,
+      "wall_time_s": 126.67756550400009
+    },
+    {
+      "step": 250,
+      "n_sequences": 50,
+      "n_tokens": 11549,
+      "mean_kl": 0.015788461889524725,
+      "mean_tv": 0.038310755300821446,
+      "relative_lora_update": 0.0034802124965783564,
+      "sum_ba_frobenius": 21.29486861901529,
+      "sum_scaled_delta_frobenius": 42.58973723803058,
+      "wall_time_s": 121.05370009499984
+    },
+    {
+      "step": 300,
+      "n_sequences": 50,
+      "n_tokens": 12141,
+      "mean_kl": 0.020197712648071322,
+      "mean_tv": 0.041817701788793085,
+      "relative_lora_update": 0.003568773228409825,
+      "sum_ba_frobenius": 21.836757699354237,
+      "sum_scaled_delta_frobenius": 43.673515398708474,
+      "wall_time_s": 127.3602840919998
+    },
+    {
+      "step": 350,
+      "n_sequences": 50,
+      "n_tokens": 12488,
+      "mean_kl": 0.017029410138569824,
+      "mean_tv": 0.04005524019404901,
+      "relative_lora_update": 0.00358988712147651,
+      "sum_ba_frobenius": 21.96595026427177,
+      "sum_scaled_delta_frobenius": 43.93190052854354,
+      "wall_time_s": 130.01993433200005
+    },
+    {
+      "step": 400,
+      "n_sequences": 50,
+      "n_tokens": 12016,
+      "mean_kl": 0.01587012685634202,
+      "mean_tv": 0.039076970942249,
+      "relative_lora_update": 0.0035923420382952807,
+      "sum_ba_frobenius": 21.98097151115762,
+      "sum_scaled_delta_frobenius": 43.96194302231524,
+      "wall_time_s": 135.85599718200046
+    }
+  ],
+  "complete": true,
+  "training_rewards": [
+    {
+      "step": 1,
+      "reward": 0.5625,
+      "reward_std": 0.504016101360321,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.0
+    },
+    {
+      "step": 2,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.0
+    },
+    {
+      "step": 3,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.00041408135894016596
+    },
+    {
+      "step": 4,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.00047329570588772185
+    },
+    {
+      "step": 5,
+      "reward": 0.34375,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.00041933196007448714
+    },
+    {
+      "step": 6,
+      "reward": 0.53125,
+      "reward_std": 0.507007360458374,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.0005502834528670064
+    },
+    {
+      "step": 7,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.0008558316640119301
+    },
+    {
+      "step": 8,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.0008123582847474609
+    },
+    {
+      "step": 9,
+      "reward": 0.5625,
+      "reward_std": 0.504016101360321,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.0018690810720727313
+    },
+    {
+      "step": 10,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.0032984946737997234
+    },
+    {
+      "step": 11,
+      "reward": 0.5625,
+      "reward_std": 0.504016101360321,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.003454581390542444
+    },
+    {
+      "step": 12,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.006848970995633863
+    },
+    {
+      "step": 13,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.008038995554670691
+    },
+    {
+      "step": 14,
+      "reward": 0.5625,
+      "reward_std": 0.504016101360321,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.010618151485687122
+    },
+    {
+      "step": 15,
+      "reward": 0.5,
+      "reward_std": 0.5080004930496216,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.011821812862763181
+    },
+    {
+      "step": 16,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.014781412872252986
+    },
+    {
+      "step": 17,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.014725027926033363
+    },
+    {
+      "step": 18,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.01899063034215942
+    },
+    {
+      "step": 19,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.020643235882744193
+    },
+    {
+      "step": 20,
+      "reward": 0.625,
+      "reward_std": 0.49186936020851135,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.026988268888089806
+    },
+    {
+      "step": 21,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.019205818010959774
+    },
+    {
+      "step": 22,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.02176510711433366
+    },
+    {
+      "step": 23,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.023660165315959603
+    },
+    {
+      "step": 24,
+      "reward": 0.5625,
+      "reward_std": 0.504016101360321,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.019335050805239007
+    },
+    {
+      "step": 25,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.028452889411710203
+    },
+    {
+      "step": 26,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.02696799166733399
+    },
+    {
+      "step": 27,
+      "reward": 0.5,
+      "reward_std": 0.5080004930496216,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.03387660114094615
+    },
+    {
+      "step": 28,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.029074608522932976
+    },
+    {
+      "step": 29,
+      "reward": 0.96875,
+      "reward_std": 0.1767766922712326,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.03850877587683499
+    },
+    {
+      "step": 30,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.030584647611249238
+    },
+    {
+      "step": 31,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.04028461244888604
+    },
+    {
+      "step": 32,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.03051876329118386
+    },
+    {
+      "step": 33,
+      "reward": 0.5625,
+      "reward_std": 0.504016101360321,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.03578844491858035
+    },
+    {
+      "step": 34,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.04616435139905661
+    },
+    {
+      "step": 35,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.03493444487685338
+    },
+    {
+      "step": 36,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.03554040030576289
+    },
+    {
+      "step": 37,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.032315694843418896
+    },
+    {
+      "step": 38,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.027200082782655954
+    },
+    {
+      "step": 39,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.04704873461741954
+    },
+    {
+      "step": 40,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.02441913221264258
+    },
+    {
+      "step": 41,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.026661953364964575
+    },
+    {
+      "step": 42,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.04071754473261535
+    },
+    {
+      "step": 43,
+      "reward": 0.625,
+      "reward_std": 0.49186936020851135,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.028087040001992136
+    },
+    {
+      "step": 44,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.02969696425134316
+    },
+    {
+      "step": 45,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.03588175098411739
+    },
+    {
+      "step": 46,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.029717459401581436
+    },
+    {
+      "step": 47,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.030035426025278866
+    },
+    {
+      "step": 48,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.032497853273525834
+    },
+    {
+      "step": 49,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.028880520665552467
+    },
+    {
+      "step": 50,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.027403387299273163
+    },
+    {
+      "step": 51,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.03643285942962393
+    },
+    {
+      "step": 52,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.02382120757829398
+    },
+    {
+      "step": 53,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.036746872356161475
+    },
+    {
+      "step": 54,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.01977477944456041
+    },
+    {
+      "step": 55,
+      "reward": 0.625,
+      "reward_std": 0.49186936020851135,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.02301815600367263
+    },
+    {
+      "step": 56,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.025680799153633416
+    },
+    {
+      "step": 57,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.033228543237783015
+    },
+    {
+      "step": 58,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.020006838138215244
+    },
+    {
+      "step": 59,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.028112070576753467
+    },
+    {
+      "step": 60,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.02802328794496134
+    },
+    {
+      "step": 61,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.034672705573029816
+    },
+    {
+      "step": 62,
+      "reward": 0.5625,
+      "reward_std": 0.504016101360321,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.022605637146625668
+    },
+    {
+      "step": 63,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.033461927610915154
+    },
+    {
+      "step": 64,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.02546058304142207
+    },
+    {
+      "step": 65,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.028891667956486344
+    },
+    {
+      "step": 66,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.02007590761058964
+    },
+    {
+      "step": 67,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.027773525420343503
+    },
+    {
+      "step": 68,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.023800541181117296
+    },
+    {
+      "step": 69,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.021056380472145975
+    },
+    {
+      "step": 70,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.017607313580811024
+    },
+    {
+      "step": 71,
+      "reward": 0.625,
+      "reward_std": 0.49186936020851135,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.01759211835451424
+    },
+    {
+      "step": 72,
+      "reward": 0.46875,
+      "reward_std": 0.507007360458374,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.02071926969802007
+    },
+    {
+      "step": 73,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.02273696643533185
+    },
+    {
+      "step": 74,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.022760398453101516
+    },
+    {
+      "step": 75,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.04162467457354069
+    },
+    {
+      "step": 76,
+      "reward": 0.5,
+      "reward_std": 0.5080004930496216,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.03281178273027763
+    },
+    {
+      "step": 77,
+      "reward": 0.625,
+      "reward_std": 0.49186936020851135,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.024926720070652664
+    },
+    {
+      "step": 78,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.024982061586342752
+    },
+    {
+      "step": 79,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.019578055711463094
+    },
+    {
+      "step": 80,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.02257552041555755
+    },
+    {
+      "step": 81,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.021547054668189958
+    },
+    {
+      "step": 82,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.020303343539126217
+    },
+    {
+      "step": 83,
+      "reward": 0.625,
+      "reward_std": 0.49186936020851135,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.01651903078891337
+    },
+    {
+      "step": 84,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.015503167029237375
+    },
+    {
+      "step": 85,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.01584540185285732
+    },
+    {
+      "step": 86,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.018652003578608856
+    },
+    {
+      "step": 87,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.024139085464412346
+    },
+    {
+      "step": 88,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.016352702397853136
+    },
+    {
+      "step": 89,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.018312262749532238
+    },
+    {
+      "step": 90,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.020872280467301607
+    },
+    {
+      "step": 91,
+      "reward": 1.0,
+      "reward_std": 0.0,
+      "frac_reward_zero_std": 1.0,
+      "kl": 0.0315215396694839
+    },
+    {
+      "step": 92,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 1.0,
+      "kl": 0.014966120856115595
+    },
+    {
+      "step": 93,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.01930752396583557
+    },
+    {
+      "step": 94,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.02278144855517894
+    },
+    {
+      "step": 95,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.021679656521882862
+    },
+    {
+      "step": 96,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.01753911332343705
+    },
+    {
+      "step": 97,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.01840944023570046
+    },
+    {
+      "step": 98,
+      "reward": 0.96875,
+      "reward_std": 0.1767766922712326,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.011719199421349913
+    },
+    {
+      "step": 99,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.021569992823060602
+    },
+    {
+      "step": 100,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.01847754660411738
+    },
+    {
+      "step": 101,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.02439280366525054
+    },
+    {
+      "step": 102,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.018450542294885963
+    },
+    {
+      "step": 103,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.021023241512011737
+    },
+    {
+      "step": 104,
+      "reward": 0.625,
+      "reward_std": 0.49186936020851135,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.013274241791805252
+    },
+    {
+      "step": 105,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.014506825158605352
+    },
+    {
+      "step": 106,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.01770582073368132
+    },
+    {
+      "step": 107,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.016307826532283798
+    },
+    {
+      "step": 108,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.01848407171200961
+    },
+    {
+      "step": 109,
+      "reward": 0.4375,
+      "reward_std": 0.504016101360321,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.016396943101426587
+    },
+    {
+      "step": 110,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.021507826866582036
+    },
+    {
+      "step": 111,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.017120921605965123
+    },
+    {
+      "step": 112,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.015695797905209474
+    },
+    {
+      "step": 113,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.01809126342413947
+    },
+    {
+      "step": 114,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.01722017489373684
+    },
+    {
+      "step": 115,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.013859890343155712
+    },
+    {
+      "step": 116,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.013793285994324833
+    },
+    {
+      "step": 117,
+      "reward": 0.59375,
+      "reward_std": 0.49899089336395264,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.014076837251195684
+    },
+    {
+      "step": 118,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.018593009852338582
+    },
+    {
+      "step": 119,
+      "reward": 0.28125,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.015436484274687245
+    },
+    {
+      "step": 120,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.017254917533136904
+    },
+    {
+      "step": 121,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.03153779881540686
+    },
+    {
+      "step": 122,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.017969588632695377
+    },
+    {
+      "step": 123,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.020551130699459463
+    },
+    {
+      "step": 124,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.017771737999282777
+    },
+    {
+      "step": 125,
+      "reward": 0.375,
+      "reward_std": 0.49186936020851135,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.01832999923499301
+    },
+    {
+      "step": 126,
+      "reward": 0.53125,
+      "reward_std": 0.507007360458374,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.02389811770990491
+    },
+    {
+      "step": 127,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.020766840898431838
+    },
+    {
+      "step": 128,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.01602550025563687
+    },
+    {
+      "step": 129,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.023403750208672136
+    },
+    {
+      "step": 130,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.0236477050348185
+    },
+    {
+      "step": 131,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.017635467753279954
+    },
+    {
+      "step": 132,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.019533660321030766
+    },
+    {
+      "step": 133,
+      "reward": 1.0,
+      "reward_std": 0.0,
+      "frac_reward_zero_std": 1.0,
+      "kl": 0.016854842309840024
+    },
+    {
+      "step": 134,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.01920049753971398
+    },
+    {
+      "step": 135,
+      "reward": 0.5,
+      "reward_std": 0.5080004930496216,
+      "frac_reward_zero_std": 1.0,
+      "kl": 0.026488737028557807
+    },
+    {
+      "step": 136,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.015449854981852695
+    },
+    {
+      "step": 137,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.03201193071436137
+    },
+    {
+      "step": 138,
+      "reward": 0.59375,
+      "reward_std": 0.49899089336395264,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.031187639804556966
+    },
+    {
+      "step": 139,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.024574219482019544
+    },
+    {
+      "step": 140,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.026609000051394105
+    },
+    {
+      "step": 141,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.02161538918153383
+    },
+    {
+      "step": 142,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.021247358177788556
+    },
+    {
+      "step": 143,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.023876835533883423
+    },
+    {
+      "step": 144,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.03225565003231168
+    },
+    {
+      "step": 145,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.0289371584658511
+    },
+    {
+      "step": 146,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.023829943034797907
+    },
+    {
+      "step": 147,
+      "reward": 0.59375,
+      "reward_std": 0.49899089336395264,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.02566831262083724
+    },
+    {
+      "step": 148,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.0406984455185011
+    },
+    {
+      "step": 149,
+      "reward": 0.59375,
+      "reward_std": 0.49899089336395264,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.02252887503709644
+    },
+    {
+      "step": 150,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.03249861061340198
+    },
+    {
+      "step": 151,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.027249697130173445
+    },
+    {
+      "step": 152,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.022575629060156643
+    },
+    {
+      "step": 153,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.034644011640921235
+    },
+    {
+      "step": 154,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.03704339195974171
+    },
+    {
+      "step": 155,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.024798193131573498
+    },
+    {
+      "step": 156,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.03703317936742678
+    },
+    {
+      "step": 157,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.03091662231599912
+    },
+    {
+      "step": 158,
+      "reward": 0.59375,
+      "reward_std": 0.49899089336395264,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.029708160494919866
+    },
+    {
+      "step": 159,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.03490220115054399
+    },
+    {
+      "step": 160,
+      "reward": 0.4375,
+      "reward_std": 0.504016101360321,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.02925626013893634
+    },
+    {
+      "step": 161,
+      "reward": 0.625,
+      "reward_std": 0.49186936020851135,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.03448170458432287
+    },
+    {
+      "step": 162,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.028793517325539142
+    },
+    {
+      "step": 163,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.03126312413951382
+    },
+    {
+      "step": 164,
+      "reward": 0.96875,
+      "reward_std": 0.1767766922712326,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.022167925722897053
+    },
+    {
+      "step": 165,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.037360992981120944
+    },
+    {
+      "step": 166,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.02844035840826109
+    },
+    {
+      "step": 167,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.027234165580011904
+    },
+    {
+      "step": 168,
+      "reward": 0.625,
+      "reward_std": 0.49186936020851135,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.026818298967555165
+    },
+    {
+      "step": 169,
+      "reward": 0.40625,
+      "reward_std": 0.49899089336395264,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.022924857737962157
+    },
+    {
+      "step": 170,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.022823959356173873
+    },
+    {
+      "step": 171,
+      "reward": 0.5,
+      "reward_std": 0.5080004930496216,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.021556692430749536
+    },
+    {
+      "step": 172,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.022160665888804942
+    },
+    {
+      "step": 173,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.028785382688511163
+    },
+    {
+      "step": 174,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.021289810829330236
+    },
+    {
+      "step": 175,
+      "reward": 0.96875,
+      "reward_std": 0.1767766922712326,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.03370070649543777
+    },
+    {
+      "step": 176,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.021979414334055036
+    },
+    {
+      "step": 177,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.018486684653908014
+    },
+    {
+      "step": 178,
+      "reward": 0.625,
+      "reward_std": 0.49186936020851135,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.022795281372964382
+    },
+    {
+      "step": 179,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.021402358601335436
+    },
+    {
+      "step": 180,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.0164490103488788
+    },
+    {
+      "step": 181,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.025092799274716526
+    },
+    {
+      "step": 182,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.028742045105900615
+    },
+    {
+      "step": 183,
+      "reward": 0.625,
+      "reward_std": 0.49186936020851135,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.022272677975706756
+    },
+    {
+      "step": 184,
+      "reward": 0.96875,
+      "reward_std": 0.1767766922712326,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.025731568079208955
+    },
+    {
+      "step": 185,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.0183333667810075
+    },
+    {
+      "step": 186,
+      "reward": 0.625,
+      "reward_std": 0.49186936020851135,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.022553102404344827
+    },
+    {
+      "step": 187,
+      "reward": 0.59375,
+      "reward_std": 0.49899089336395264,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.016293634806061164
+    },
+    {
+      "step": 188,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.027387243055272847
+    },
+    {
+      "step": 189,
+      "reward": 0.96875,
+      "reward_std": 0.1767766922712326,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.020745877787703648
+    },
+    {
+      "step": 190,
+      "reward": 0.59375,
+      "reward_std": 0.49899089336395264,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.028397131245583296
+    },
+    {
+      "step": 191,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.015872907708398998
+    },
+    {
+      "step": 192,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.012930954137118533
+    },
+    {
+      "step": 193,
+      "reward": 0.5625,
+      "reward_std": 0.504016101360321,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.017784277588361874
+    },
+    {
+      "step": 194,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.019250797922722995
+    },
+    {
+      "step": 195,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.017604192602448165
+    },
+    {
+      "step": 196,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.015005752793513238
+    },
+    {
+      "step": 197,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.02170348449726589
+    },
+    {
+      "step": 198,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.02312693395651877
+    },
+    {
+      "step": 199,
+      "reward": 0.96875,
+      "reward_std": 0.1767766922712326,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.017601983301574364
+    },
+    {
+      "step": 200,
+      "reward": 1.0,
+      "reward_std": 0.0,
+      "frac_reward_zero_std": 1.0,
+      "kl": 0.017050349968485534
+    },
+    {
+      "step": 201,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 1.0,
+      "kl": 0.017836132901720703
+    },
+    {
+      "step": 202,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.020601102500222623
+    },
+    {
+      "step": 203,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.021053345466498286
+    },
+    {
+      "step": 204,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.019975030911155045
+    },
+    {
+      "step": 205,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.02160706650465727
+    },
+    {
+      "step": 206,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.018873064254876226
+    },
+    {
+      "step": 207,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.01789623178774491
+    },
+    {
+      "step": 208,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.018724656372796744
+    },
+    {
+      "step": 209,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.022534581774380058
+    },
+    {
+      "step": 210,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.02345815289299935
+    },
+    {
+      "step": 211,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.02056949434336275
+    },
+    {
+      "step": 212,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.019281325541669503
+    },
+    {
+      "step": 213,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.017987582366913557
+    },
+    {
+      "step": 214,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.021966030733892694
+    },
+    {
+      "step": 215,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.025841854978352785
+    },
+    {
+      "step": 216,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.019610670336987823
+    },
+    {
+      "step": 217,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.02745817950926721
+    },
+    {
+      "step": 218,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.021529377961996943
+    },
+    {
+      "step": 219,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.027134688920341432
+    },
+    {
+      "step": 220,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.0207302023191005
+    },
+    {
+      "step": 221,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.029906048846896738
+    },
+    {
+      "step": 222,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.018320817849598825
+    },
+    {
+      "step": 223,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.019019591563846916
+    },
+    {
+      "step": 224,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.018788381479680538
+    },
+    {
+      "step": 225,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.018394714628811926
+    },
+    {
+      "step": 226,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.020480137143749744
+    },
+    {
+      "step": 227,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.01670404599281028
+    },
+    {
+      "step": 228,
+      "reward": 0.59375,
+      "reward_std": 0.49899089336395264,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.024833782284986228
+    },
+    {
+      "step": 229,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.023652626608964056
+    },
+    {
+      "step": 230,
+      "reward": 0.625,
+      "reward_std": 0.49186936020851135,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.024136598978657275
+    },
+    {
+      "step": 231,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.017661024758126587
+    },
+    {
+      "step": 232,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.02168631029780954
+    },
+    {
+      "step": 233,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.02054724469780922
+    },
+    {
+      "step": 234,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.018879078910686076
+    },
+    {
+      "step": 235,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.016496020631166175
+    },
+    {
+      "step": 236,
+      "reward": 0.625,
+      "reward_std": 0.49186936020851135,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.022049622610211372
+    },
+    {
+      "step": 237,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.02899129464640282
+    },
+    {
+      "step": 238,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.016317237983457744
+    },
+    {
+      "step": 239,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.022301239980151877
+    },
+    {
+      "step": 240,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.01827136642532423
+    },
+    {
+      "step": 241,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.026633227476850152
+    },
+    {
+      "step": 242,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.024313570756930858
+    },
+    {
+      "step": 243,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.023523165815277025
+    },
+    {
+      "step": 244,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.020224479492753744
+    },
+    {
+      "step": 245,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.017081575671909377
+    },
+    {
+      "step": 246,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.01794171187793836
+    },
+    {
+      "step": 247,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.017005016561597586
+    },
+    {
+      "step": 248,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.01655024802312255
+    },
+    {
+      "step": 249,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.031558207905618474
+    },
+    {
+      "step": 250,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.026122529874555767
+    },
+    {
+      "step": 251,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.015379563788883388
+    },
+    {
+      "step": 252,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.018446780275553465
+    },
+    {
+      "step": 253,
+      "reward": 0.96875,
+      "reward_std": 0.1767766922712326,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.015373165777418762
+    },
+    {
+      "step": 254,
+      "reward": 0.34375,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.017096591065637767
+    },
+    {
+      "step": 255,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.024375523324124515
+    },
+    {
+      "step": 256,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.016434044926427305
+    },
+    {
+      "step": 257,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.012690336356172338
+    },
+    {
+      "step": 258,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.01207225042162463
+    },
+    {
+      "step": 259,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.015846582711674273
+    },
+    {
+      "step": 260,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.011557497608009726
+    },
+    {
+      "step": 261,
+      "reward": 0.5,
+      "reward_std": 0.5080004930496216,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.01562792033655569
+    },
+    {
+      "step": 262,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.015569603798212484
+    },
+    {
+      "step": 263,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.015265505644492805
+    },
+    {
+      "step": 264,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.013174891588278115
+    },
+    {
+      "step": 265,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.014947915828088298
+    },
+    {
+      "step": 266,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.01749549130909145
+    },
+    {
+      "step": 267,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.026051146967802197
+    },
+    {
+      "step": 268,
+      "reward": 0.59375,
+      "reward_std": 0.49899089336395264,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.019460635376162827
+    },
+    {
+      "step": 269,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.015503986272960901
+    },
+    {
+      "step": 270,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.022290678694844246
+    },
+    {
+      "step": 271,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.018662517424672842
+    },
+    {
+      "step": 272,
+      "reward": 0.5625,
+      "reward_std": 0.504016101360321,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.011829254071926698
+    },
+    {
+      "step": 273,
+      "reward": 0.625,
+      "reward_std": 0.49186936020851135,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.025976498844102025
+    },
+    {
+      "step": 274,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.0167008237040136
+    },
+    {
+      "step": 275,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.017283870722167194
+    },
+    {
+      "step": 276,
+      "reward": 1.0,
+      "reward_std": 0.0,
+      "frac_reward_zero_std": 1.0,
+      "kl": 0.02480463802930899
+    },
+    {
+      "step": 277,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.0215542534715496
+    },
+    {
+      "step": 278,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.016684785427059978
+    },
+    {
+      "step": 279,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.016450125898700207
+    },
+    {
+      "step": 280,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.017491426173364744
+    },
+    {
+      "step": 281,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.021646907436661422
+    },
+    {
+      "step": 282,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.015587411588057876
+    },
+    {
+      "step": 283,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.017324005137197673
+    },
+    {
+      "step": 284,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.0194725617475342
+    },
+    {
+      "step": 285,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.017085721890907735
+    },
+    {
+      "step": 286,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.016940298170084134
+    },
+    {
+      "step": 287,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.03061993303708732
+    },
+    {
+      "step": 288,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.011193691985681653
+    },
+    {
+      "step": 289,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.019551458535715938
+    },
+    {
+      "step": 290,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.014278015703894198
+    },
+    {
+      "step": 291,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.016006657504476607
+    },
+    {
+      "step": 292,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.025176444905810058
+    },
+    {
+      "step": 293,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.015340026991907507
+    },
+    {
+      "step": 294,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.024122268659994006
+    },
+    {
+      "step": 295,
+      "reward": 0.96875,
+      "reward_std": 0.1767766922712326,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.01862186417565681
+    },
+    {
+      "step": 296,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.040041117172222584
+    },
+    {
+      "step": 297,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.0251090414240025
+    },
+    {
+      "step": 298,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.02230606635566801
+    },
+    {
+      "step": 299,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.022717525891494006
+    },
+    {
+      "step": 300,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.017284787027165294
+    },
+    {
+      "step": 301,
+      "reward": 0.96875,
+      "reward_std": 0.1767766922712326,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.01816328411223367
+    },
+    {
+      "step": 302,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.017364077095407993
+    },
+    {
+      "step": 303,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.01728333701612428
+    },
+    {
+      "step": 304,
+      "reward": 0.53125,
+      "reward_std": 0.507007360458374,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.01667352599906735
+    },
+    {
+      "step": 305,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.018422467459458858
+    },
+    {
+      "step": 306,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.015561064501525834
+    },
+    {
+      "step": 307,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.018021901953034103
+    },
+    {
+      "step": 308,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.018251170811709017
+    },
+    {
+      "step": 309,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.01997996587306261
+    },
+    {
+      "step": 310,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.02187703101662919
+    },
+    {
+      "step": 311,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.020432813267689198
+    },
+    {
+      "step": 312,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.02887501969235018
+    },
+    {
+      "step": 313,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.01732962188543752
+    },
+    {
+      "step": 314,
+      "reward": 0.96875,
+      "reward_std": 0.1767766922712326,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.022033234068658203
+    },
+    {
+      "step": 315,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.025318833999335766
+    },
+    {
+      "step": 316,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.02002604107838124
+    },
+    {
+      "step": 317,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.021524864539969712
+    },
+    {
+      "step": 318,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.014750872447621077
+    },
+    {
+      "step": 319,
+      "reward": 0.40625,
+      "reward_std": 0.49899089336395264,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.018464109190972522
+    },
+    {
+      "step": 320,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.014853390021016821
+    },
+    {
+      "step": 321,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.015258982224622741
+    },
+    {
+      "step": 322,
+      "reward": 0.5625,
+      "reward_std": 0.504016101360321,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.019804517913144082
+    },
+    {
+      "step": 323,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.023055137193296105
+    },
+    {
+      "step": 324,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.015134156186832115
+    },
+    {
+      "step": 325,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.022663343755993992
+    },
+    {
+      "step": 326,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.018194854317698628
+    },
+    {
+      "step": 327,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.02510590644669719
+    },
+    {
+      "step": 328,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.01749506575288251
+    },
+    {
+      "step": 329,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.0187255825730972
+    },
+    {
+      "step": 330,
+      "reward": 1.0,
+      "reward_std": 0.0,
+      "frac_reward_zero_std": 1.0,
+      "kl": 0.013941726618213579
+    },
+    {
+      "step": 331,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.01689591712784022
+    },
+    {
+      "step": 332,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.019671960559207946
+    },
+    {
+      "step": 333,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.017851219075964764
+    },
+    {
+      "step": 334,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.02073437866056338
+    },
+    {
+      "step": 335,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.021080013422761112
+    },
+    {
+      "step": 336,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.02304170629940927
+    },
+    {
+      "step": 337,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.02188022225163877
+    },
+    {
+      "step": 338,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.014814011490670964
+    },
+    {
+      "step": 339,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.0182754592387937
+    },
+    {
+      "step": 340,
+      "reward": 0.96875,
+      "reward_std": 0.1767766922712326,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.016205712396185845
+    },
+    {
+      "step": 341,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.017893607902806252
+    },
+    {
+      "step": 342,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.018289643252501264
+    },
+    {
+      "step": 343,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.017279097897699103
+    },
+    {
+      "step": 344,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.02373793552396819
+    },
+    {
+      "step": 345,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.013455050677293912
+    },
+    {
+      "step": 346,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.016394944861531258
+    },
+    {
+      "step": 347,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.02194024488562718
+    },
+    {
+      "step": 348,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.01862967835040763
+    },
+    {
+      "step": 349,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.02900236676214263
+    },
+    {
+      "step": 350,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.018709968513576314
+    },
+    {
+      "step": 351,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.02102839737199247
+    },
+    {
+      "step": 352,
+      "reward": 0.5625,
+      "reward_std": 0.504016101360321,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.016666380950482562
+    },
+    {
+      "step": 353,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.029689056682400405
+    },
+    {
+      "step": 354,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.015708584862295538
+    },
+    {
+      "step": 355,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.01756790585932322
+    },
+    {
+      "step": 356,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.014515733084408566
+    },
+    {
+      "step": 357,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.016750904527725652
+    },
+    {
+      "step": 358,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.0143470442853868
+    },
+    {
+      "step": 359,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.01399646871141158
+    },
+    {
+      "step": 360,
+      "reward": 0.5625,
+      "reward_std": 0.504016101360321,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.02522289426997304
+    },
+    {
+      "step": 361,
+      "reward": 0.71875,
+      "reward_std": 0.45680341124534607,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.019527430762536824
+    },
+    {
+      "step": 362,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.017630416026804596
+    },
+    {
+      "step": 363,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.015317170560592785
+    },
+    {
+      "step": 364,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.02240504598012194
+    },
+    {
+      "step": 365,
+      "reward": 0.75,
+      "reward_std": 0.4399413466453552,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.01704598151263781
+    },
+    {
+      "step": 366,
+      "reward": 1.0,
+      "reward_std": 0.0,
+      "frac_reward_zero_std": 1.0,
+      "kl": 0.01936493773246184
+    },
+    {
+      "step": 367,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.013574014650657773
+    },
+    {
+      "step": 368,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.016960586421191692
+    },
+    {
+      "step": 369,
+      "reward": 0.96875,
+      "reward_std": 0.1767766922712326,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.015681314922403544
+    },
+    {
+      "step": 370,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.0188634138321504
+    },
+    {
+      "step": 371,
+      "reward": 0.59375,
+      "reward_std": 0.49899089336395264,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.02047078061150387
+    },
+    {
+      "step": 372,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.01846620929427445
+    },
+    {
+      "step": 373,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.030612265050876886
+    },
+    {
+      "step": 374,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.016817631665617228
+    },
+    {
+      "step": 375,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.019808479497442022
+    },
+    {
+      "step": 376,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.019356619392056018
+    },
+    {
+      "step": 377,
+      "reward": 0.96875,
+      "reward_std": 0.1767766922712326,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.018656300118891522
+    },
+    {
+      "step": 378,
+      "reward": 0.96875,
+      "reward_std": 0.1767766922712326,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.03485104575520381
+    },
+    {
+      "step": 379,
+      "reward": 1.0,
+      "reward_std": 0.0,
+      "frac_reward_zero_std": 1.0,
+      "kl": 0.02215887137572281
+    },
+    {
+      "step": 380,
+      "reward": 0.65625,
+      "reward_std": 0.4825586974620819,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.013710316590731964
+    },
+    {
+      "step": 381,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.0505604735808447
+    },
+    {
+      "step": 382,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.016767233551945537
+    },
+    {
+      "step": 383,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.01877137675182894
+    },
+    {
+      "step": 384,
+      "reward": 0.875,
+      "reward_std": 0.33601075410842896,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.018971277109812945
+    },
+    {
+      "step": 385,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.02026552415918559
+    },
+    {
+      "step": 386,
+      "reward": 0.9375,
+      "reward_std": 0.24593468010425568,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.013231320190243423
+    },
+    {
+      "step": 387,
+      "reward": 0.59375,
+      "reward_std": 0.49899089336395264,
+      "frac_reward_zero_std": 0.0,
+      "kl": 0.015803027374204248
+    },
+    {
+      "step": 388,
+      "reward": 0.90625,
+      "reward_std": 0.2961445748806,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.015385662001790479
+    },
+    {
+      "step": 389,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.021450525033287704
+    },
+    {
+      "step": 390,
+      "reward": 0.59375,
+      "reward_std": 0.49899089336395264,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.022086479875724763
+    },
+    {
+      "step": 391,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.75,
+      "kl": 0.018515970499720424
+    },
+    {
+      "step": 392,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.25,
+      "kl": 0.015187524433713406
+    },
+    {
+      "step": 393,
+      "reward": 0.6875,
+      "reward_std": 0.4709290862083435,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.013291282462887466
+    },
+    {
+      "step": 394,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.01812120113754645
+    },
+    {
+      "step": 395,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.015596294600982219
+    },
+    {
+      "step": 396,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.018520405632443726
+    },
+    {
+      "step": 397,
+      "reward": 0.78125,
+      "reward_std": 0.420013427734375,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.01715386749128811
+    },
+    {
+      "step": 398,
+      "reward": 0.8125,
+      "reward_std": 0.3965577781200409,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.023538310488220304
+    },
+    {
+      "step": 399,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.01768092520069331
+    },
+    {
+      "step": 400,
+      "reward": 0.84375,
+      "reward_std": 0.3689020276069641,
+      "frac_reward_zero_std": 0.5,
+      "kl": 0.012937665247591212
+    }
+  ],
+  "archive_sha256": {
+    "results/policy-drift-1.5b/step-0.json": "f44f257de5088831711aeb88429ce7e491e7494a851420cb2367383317c4595c",
+    "results/policy-drift-1.5b/step-50.json": "38d47f487235bd7fd1c81015db8216e9a73a9fd3f42c1d2d0f3e15f837cda04b",
+    "results/policy-drift-1.5b/step-100.json": "c413fd01b89acc79bbce18b7934a1ee492acb8f380a38bc96855af7aeaabe6e1",
+    "results/policy-drift-1.5b/step-150.json": "9d5b9a19b3d938f2b4d5766585d0e82d87fab9ec649317a6d6a91d0a8d44a161",
+    "results/policy-drift-1.5b/step-200.json": "9189a7d4d42e6168620cb396236feee9635f684dcf48aa1f57dc80ac9df28fe1",
+    "results/policy-drift-1.5b/step-250.json": "f73bd8279cd0ebcf6b493ae8c662646c7cbad62e0b778ae010e0f5c3d6992a6f",
+    "results/policy-drift-1.5b/step-300.json": "d0b741fd529b9a9fc8b1ac5561d9d3192f3a8b60fc68377119a355081518341f",
+    "results/policy-drift-1.5b/step-350.json": "9228eebfbc32869937d296da2da5deb45261321b24b0da8cbc47c5baa065f154",
+    "results/policy-drift-1.5b/step-400.json": "aa64609ef53fa2a4d766b902e7d8828d32013f2b16734c25c2d14536bb098780"
+  }
+}

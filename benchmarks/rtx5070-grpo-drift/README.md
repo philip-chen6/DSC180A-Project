@@ -230,3 +230,37 @@ python scripts/audit-drift-study.py acceptance
 
 [Teacher-forced acceptance audit](teacher-forced-acceptance.json) includes
 the source and adapter hashes, every checkpoint, and the cost model predictions.
+
+## Exact 1.5B policy drift
+
+Full-vocabulary KL and TV compare the adapted BF16 policy with its unadapted
+base by toggling the adapter. Each checkpoint samples from the same held-out
+questions. The prefixes for this sweep are sampled separately from the
+teacher-forced ablation, so the two overlap estimates can differ slightly.
+
+| Step | Tokens scored | KL (nats) | Total variation | Relative scaled LoRA norm |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 11,600 | 0.000000 | 0.000% | 0.0000% |
+| 50 | 13,250 | 0.026566 | 4.457% | 0.1735% |
+| 100 | 12,696 | 0.018995 | 4.099% | 0.2559% |
+| 150 | 14,461 | 0.027676 | 5.072% | 0.3054% |
+| 200 | 11,514 | 0.018343 | 4.073% | 0.3323% |
+| 250 | 11,549 | 0.015788 | 3.831% | 0.3480% |
+| 300 | 12,141 | 0.020198 | 4.182% | 0.3569% |
+| 350 | 12,488 | 0.017029 | 4.006% | 0.3590% |
+| 400 | 12,016 | 0.015870 | 3.908% | 0.3592% |
+
+The final 1.5B policy moved more from its own base than the short 3B policy
+did from its base. The LoRA norm rose while measured KL and TV fluctuated.
+A larger weight update did not imply steadily worsening token distribution
+overlap on the sampled prefixes.
+
+![Token distribution and adapter-norm drift](drift-1.5b.png)
+
+```bash
+python scripts/measure-policy-drift.py --config config/policy_drift_1.5b.json
+python scripts/audit-drift-study.py drift-1.5b
+```
+
+[Exact 1.5B drift audit](drift-1.5b.json) preserves the token counts, full
+norm measurements, training logs, and archive hashes.
