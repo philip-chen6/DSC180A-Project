@@ -78,6 +78,27 @@ python scripts/audit-drift-study.py cost
 [Draft cost audit](draft-cost.json) contains the exact settings, measured
 counts and times, runtime precision, kernel, and log hashes.
 
+The repeat served the step-400 adapter on the target, AWQ, and GPTQ models.
+The fixed 0.5B draft remained unadapted. All four standalone runs completed.
+
+| Model | Runtime dtype | Kernel | Tokens/sec | Draft cost ratio |
+| --- | --- | --- | ---: | ---: |
+| 1.5B BF16 target with LoRA | BF16 | Dense | 142.82 | — |
+| 1.5B AWQ with LoRA | FP16 | Marlin | 243.03 | 0.5876 |
+| 1.5B GPTQ-Int4 with LoRA | FP16 | Marlin | 244.65 | 0.5838 |
+| Fixed 0.5B draft | BF16 | Dense | 384.32 | 0.3716 |
+
+These measurements characterize each model in its own engine. The combined
+AWQ speculative setup uses a different execution path and failed below.
+
+```bash
+python run.py draftcost --config config/selfspec_cost_adapted.json
+python scripts/audit-drift-study.py cost-adapted
+```
+
+[Adapted draft cost audit](draft-cost-adapted.json) records both runtime
+precisions, kernel selection, and measured times and token counts.
+
 ## GSM8K difficulty screening
 
 The pinned BF16 1.5B base sampled eight completions each for 1,600 questions

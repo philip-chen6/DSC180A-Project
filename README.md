@@ -18,7 +18,7 @@ baseline, then benchmark saved GRPO policy checkpoints with a fixed draft.
 and speculative generation, timing, acceptance metric extraction, result
 saving, plotting, and a greedy output comparison command are implemented.
 Accuracy evaluation supports both baseline and speculative configs.
-All 107 CPU tests and a real RTX 5070 vLLM smoke test pass. The GPU greedy
+All 129 CPU tests and the RTX 5070 vLLM smoke test pass. The GPU greedy
 comparison passes with 0/3 differences in two consecutive batch-invariant runs.
 The matched 20-prompt greedy and sampled GPU preflights passed. Clean full
 200-prompt greedy generation and evaluation runs completed with 0/200

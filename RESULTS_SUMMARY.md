@@ -41,6 +41,7 @@ other engine settings. They do not form one controlled ablation.
 - The short 3B LoRA run finished with fixed-draft acceptance of 81.20%, versus 80.51% at step zero. The measured regime showed no sustained drop.
 - At the final 3B checkpoint, mean policy KL was 0.00360 nats and TV was 1.24% over the sampled completion positions. The summed scaled LoRA update norm was 0.0394% of the corresponding base-weight norm. [Drift audit](benchmarks/rtx5070-grpo-drift/drift-3b.json)
 - Standalone draft time per token relative to the 1.5B BF16 target was 0.516× for AWQ, 0.528× for GPTQ, and 0.416× for the 0.5B draft. Both quantized candidates ran with Marlin. [Draft cost audit](benchmarks/rtx5070-grpo-drift/draft-cost.json)
+- With the final LoRA served on the target and quantized models, the standalone cost ratios were 0.588× for AWQ, 0.584× for GPTQ, and 0.372× for the fixed 0.5B draft. [Adapted draft cost audit](benchmarks/rtx5070-grpo-drift/draft-cost-adapted.json)
 - The 1.5B run completed 400 steps. Identical-reward groups fell to 39.5% compared with 79% in the prior 3B setup. The recipe also changed the model, group size, question selection, and learning rate. [Training audit](benchmarks/rtx5070-grpo-drift/training.json)
 - At step 400, teacher-forced acceptance was 96.21% against the original BF16 base, 83.23% for the fixed 0.5B draft, and 91.23% versus 89.80% for RTN4 with versus without the live adapter. [Acceptance audit](benchmarks/rtx5070-grpo-drift/teacher-forced-acceptance.json)
 - The final 1.5B checkpoint reached 0.01587 KL and 3.91% TV. The policy drifted, but the separate 0.5B draft gained agreement on the sampled evaluation prefixes. [Drift audit](benchmarks/rtx5070-grpo-drift/drift-1.5b.json)
@@ -52,7 +53,7 @@ other engine settings. They do not form one controlled ablation.
 
 - The single-seed accuracy differences establish an accuracy gain or loss. The speculative rejection sampler targets the same distribution, and a finite sample of answers can yield different scores.
 - The decoding ratios are end-to-end RL training speedups. The benchmark measures generation on saved policies, and training used ordinary rollout generation.
-- Standalone timing isolates the exact incremental cost of a draft inside a speculative engine. It includes prefill and the cost run used unadapted models.
+- Standalone timing isolates the exact incremental cost of a draft inside a speculative engine. It includes prefill and each model uses its own engine.
 - Stability over the short 3B run establishes stability after much larger policy shifts.
 - vLLM applies the target LoRA adapter in the AWQ draft. The startup failure prevented checking greedy agreement or sampled acceptance.
 
