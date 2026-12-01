@@ -1,0 +1,114 @@
+{
+  "steps": [
+    0,
+    400
+  ],
+  "n_prompts": 100,
+  "batch_size": 1,
+  "draft_length": 2,
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "base_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "draft_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "draft_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "draft_weight_sha256": {
+    "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"
+  },
+  "questions_sha256": "446aab8460d3986a5f3d9a7be84dd82a94a6c6d47b40377d01b677ca3e109e42",
+  "rows": [
+    {
+      "step": 0,
+      "baseline_tokens_per_sec": 171.6410042711229,
+      "specdec_tokens_per_sec": 159.5351542299903,
+      "speedup": 0.9294699416812413,
+      "mean_acceptance_length": 2.5767640573318635,
+      "acceptance_rate": 0.7883820286659317,
+      "baseline_accuracy": 0.57,
+      "specdec_accuracy": 0.47
+    },
+    {
+      "step": 400,
+      "baseline_tokens_per_sec": 172.07808514518612,
+      "specdec_tokens_per_sec": 162.3440535962697,
+      "speedup": 0.9434324740381461,
+      "mean_acceptance_length": 2.6499706055261614,
+      "acceptance_rate": 0.8249853027630806,
+      "baseline_accuracy": 0.67,
+      "specdec_accuracy": 0.65
+    }
+  ],
+  "cleaned_merged_models": [],
+  "initial_free_disk_gib": 63.458839416503906,
+  "final_free_disk_gib": 51.97346878051758,
+  "runs": {
+    "baseline_step0": {
+      "config": "baseline_step0",
+      "n_prompts": 100,
+      "tokens_per_sec": 171.6410042711229,
+      "mean_latency_s": 1.0702570797699877,
+      "mean_output_len": 183.7,
+      "mean_acceptance_length": null,
+      "acceptance_rate": null,
+      "accuracy": 0.57,
+      "batch_size": 1,
+      "warmup_requests": 1,
+      "wall_time_s": 107.02570797699877,
+      "generated_tokens": 18370,
+      "latency_kind": "mean_single_request_wall_time",
+      "mean_request_latency_s": null
+    },
+    "specdec_step0": {
+      "config": "specdec_step0",
+      "n_prompts": 100,
+      "tokens_per_sec": 159.5351542299903,
+      "mean_latency_s": 1.1736598175099993,
+      "mean_output_len": 187.24,
+      "mean_acceptance_length": 2.5767640573318635,
+      "acceptance_rate": 0.7883820286659317,
+      "accuracy": 0.47,
+      "batch_size": 1,
+      "warmup_requests": 1,
+      "wall_time_s": 117.36598175099994,
+      "generated_tokens": 18724,
+      "latency_kind": "mean_single_request_wall_time",
+      "mean_request_latency_s": null
+    },
+    "baseline_step400": {
+      "config": "baseline_step400",
+      "n_prompts": 100,
+      "tokens_per_sec": 172.07808514518612,
+      "mean_latency_s": 1.310044796290008,
+      "mean_output_len": 225.43,
+      "mean_acceptance_length": null,
+      "acceptance_rate": null,
+      "accuracy": 0.67,
+      "batch_size": 1,
+      "warmup_requests": 1,
+      "wall_time_s": 131.0044796290008,
+      "generated_tokens": 22543,
+      "latency_kind": "mean_single_request_wall_time",
+      "mean_request_latency_s": null
+    },
+    "specdec_step400": {
+      "config": "specdec_step400",
+      "n_prompts": 100,
+      "tokens_per_sec": 162.3440535962697,
+      "mean_latency_s": 1.3895180944599952,
+      "mean_output_len": 225.58,
+      "mean_acceptance_length": 2.6499706055261614,
+      "acceptance_rate": 0.8249853027630806,
+      "accuracy": 0.65,
+      "batch_size": 1,
+      "warmup_requests": 1,
+      "wall_time_s": 138.95180944599952,
+      "generated_tokens": 22558,
+      "latency_kind": "mean_single_request_wall_time",
+      "mean_request_latency_s": null
+    }
+  },
+  "archive_sha256": {
+    "results/staleness-drift-seed1/step-0/baseline/outputs.json": "3183069fe4d811183a1f0d581d270a3ad2b22b504fda97f3dfbef4470c5b2d8e",
+    "results/staleness-drift-seed1/step-0/specdec/outputs.json": "2b427a0cbf24d27730df0ab23384763bfaeaa4cb016b8e7839553420ec67fcb9",
+    "results/staleness-drift-seed1/step-400/baseline/outputs.json": "32768b953e06d36cc5d6147fb1b8d24390fd554de48896c6b92268cdb754cbca",
+    "results/staleness-drift-seed1/step-400/specdec/outputs.json": "3ca595beca59b4b842c32d2bf0bbc2b862074fa25f40dcd5eebdb05313fe48bb"
+  }
+}

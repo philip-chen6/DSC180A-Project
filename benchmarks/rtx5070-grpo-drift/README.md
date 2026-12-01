@@ -353,3 +353,33 @@ python scripts/audit-drift-study.py sampled-seeds
 
 The [seed summary](sampled-seeds.json) records the six archive hashes, paired
 question fingerprints, exact measurements, and the aggregate statistics.
+
+## Independent 1.5B endpoint replication
+
+Seed one selected a second set of 100 held-out questions and changed the
+sampling seed. Both checkpoints and both inference arms use that same set.
+Model revisions, two-token draft length, and the warmed serial inference
+profile match the primary checkpoint run.
+
+| Step | Baseline tok/s | Speculative tok/s | Speedup | Acceptance | Mean length | Accuracy, baseline / speculative |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 171.64 | 159.54 | 0.929× | 78.84% | 2.577 | 57% / 47% |
+| 400 | 172.08 | 162.34 | 0.943× | 82.50% | 2.650 | 67% / 65% |
+
+Both seeds showed higher fixed-draft acceptance at step 400 and a slowdown
+of about 6% at that checkpoint. Numeric-answer accuracy increased from
+step zero within each arm and seed. Accuracy comparisons between arms vary
+across these finite samples.
+
+```bash
+python run.py staleness --config config/staleness_drift_endpoints_seed1.json
+python scripts/audit-drift-study.py staleness-seed
+```
+
+[Endpoint audit](vllm-endpoints-seed1.json) · [Endpoint comparison](vllm-endpoints-seed1.png)
+
+## Repository changes for this study
+
+- `src/selfspec.py` keeps one unadapted step-zero record, accepts pinned model revisions, and saves completed acceptance rows atomically. Resume verifies prompt and adapter fingerprints. An optional NF4 failure can be archived without dropping the other variants.
+- `src/train_grpo.py` accepts an optional verified train-row list. The resume script supplies the existing policy adapter in the directory layout expected by Transformers.
+- `draftcost` keeps each completed model's archive and logs failures. `plot` requires real benchmark records and reports a missing input clearly.

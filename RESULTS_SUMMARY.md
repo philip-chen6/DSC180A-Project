@@ -32,6 +32,7 @@ other engine settings. They do not form one controlled ablation.
 - [Teacher-forced acceptance](benchmarks/rtx5070-grpo-drift/teacher-forced-acceptance.png) compares seven drafts on shared prefixes within each checkpoint.
 - [1.5B exact policy drift](benchmarks/rtx5070-grpo-drift/drift-1.5b.png) compares the 400-step policy with its own BF16 base.
 - [1.5B vLLM checkpoint timings](benchmarks/rtx5070-grpo-drift/vllm-checkpoints.png) plots acceptance, speedup, and numeric-answer accuracy on the fixed test set.
+- [Second-seed 1.5B endpoints](benchmarks/rtx5070-grpo-drift/vllm-endpoints-seed1.png) repeats the performance and accuracy measurements on a second set of test questions.
 
 ## Claims we can make
 
@@ -44,6 +45,7 @@ other engine settings. They do not form one controlled ablation.
 - At step 400, teacher-forced acceptance was 96.21% against the original BF16 base, 83.23% for the fixed 0.5B draft, and 91.23% versus 89.80% for RTN4 with versus without the live adapter. [Acceptance audit](benchmarks/rtx5070-grpo-drift/teacher-forced-acceptance.json)
 - The final 1.5B checkpoint reached 0.01587 KL and 3.91% TV. The policy drifted, but the separate 0.5B draft gained agreement on the sampled evaluation prefixes. [Drift audit](benchmarks/rtx5070-grpo-drift/drift-1.5b.json)
 - For the 1.5B target, measured vLLM acceptance rose from 78.95% to 81.98%. Actual throughput stayed at or below break-even within the resolution of these runs, despite the simplified model predicting 1.379× at the final checkpoint. [Timing and acceptance results](benchmarks/rtx5070-grpo-drift/vllm-checkpoints.json)
+- The second 1.5B seed gave the same endpoint pattern. Acceptance rose from 78.84% to 82.50%, and final speculative throughput was 0.943× baseline. [Endpoint audit](benchmarks/rtx5070-grpo-drift/vllm-endpoints-seed1.json)
 - The vLLM greedy check with the step-400 LoRA and an AWQ draft stopped during speculative engine startup. The AWQ kernel received BF16 where it expected FP16. [Compatibility audit](benchmarks/rtx5070-grpo-drift/selfspec-compatibility.json)
 
 ## Claims we cannot make
@@ -54,8 +56,8 @@ other engine settings. They do not form one controlled ablation.
 - Stability over the short 3B run establishes stability after much larger policy shifts.
 - vLLM applies the target LoRA adapter in the AWQ draft. The startup failure prevented checking greedy agreement or sampled acceptance.
 
-## Open questions for the next proposal
+## Next experiments
 
-- Does a quantized draft with the current LoRA adapter retain acceptance as the policy drifts?
-- Is the standalone draft cheap enough to overcome its verification and scheduling overhead?
-- Does vLLM apply the target adapter inside its speculative draft engine?
+- Use the warmed 3B, two-token profile as the inference control for grouped GRPO rollouts. Measure rollout wall time and overall training time at the concurrency the trainer actually uses.
+- Profile draft, verification, and scheduling time inside the engine to explain the gap between standalone cost predictions and measured speculative throughput.
+- Resolve the AWQ runtime precision mismatch and verify draft adapter routing directly. Then compare the live and frozen quantized drafts under larger policy shifts.

@@ -206,3 +206,14 @@ of staleness under arbitrary policy shifts or acceleration inside RL training.
 Philip requested local commits and explicitly deferred pushing; no push was
 performed. No teammate-owned data, reward, or metrics logic was modified.
 
+### Policy Drift Follow-up
+
+Under Philip's experimental brief, Codex reconciled the branch with the
+quantized-draft contribution, ran the GSM8K training-row screen and GRPO
+pilots, and completed BF16 LoRA training with checkpoint resume checks.
+It measured full-vocabulary policy drift and teacher-forced draft agreement,
+ran matched vLLM comparisons, and audited saved outputs and dataset alignment.
+It documented the speculative AWQ startup failure and its effect on what
+could be concluded about live adapter routing. The versioned study contains
+the measured tables, figures, settings, and reproduction commands.
+
