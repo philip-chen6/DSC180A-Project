@@ -171,3 +171,23 @@ rollouts can differ between attempts.
 
 The next requested pause stopped immediately after checkpoint 350 was saved.
 The final segment used the same resume preparation, from checkpoint 350.
+
+Training finished at step 400 with all nine planned checkpoints. The audit
+checked the complete optimizer-step sequence and verified that every frozen
+reference adapter matched the initial weights. The trainable adapter changed.
+
+| Full-run metric | Measured value |
+| --- | ---: |
+| Sum of step times, excluding pauses and rejected attempts | 3 h 18 min 9 s |
+| Median optimizer step | 29.05 s |
+| Mean rollout reward | 0.7784 |
+| First 10 / last 10 rollout mean reward | 0.6781 / 0.8031 |
+| Groups with identical rewards | 39.5% |
+| Mean logged rollout KL | 0.02114 |
+| Completions reaching the length cap | 0.77% |
+
+Each training window contains different sampled questions and responses. These
+means describe training behavior. The held-out study below measures accuracy
+and policy drift on fixed test questions.
+
+[Training audit](training.json) · [Reward and mixed-group signal](training-reward-and-signal.png)
