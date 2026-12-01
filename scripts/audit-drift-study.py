@@ -52,8 +52,8 @@ def audit_drift(directory, stem):
     shutil.copyfile(directory / "drift.png", DESTINATION / f"{stem}.png")
 
 
-def audit_cost():
-    root = ROOT / "results/grpo-drift-cost"
+def audit_cost(directory="grpo-drift-cost", stem="draft-cost"):
+    root = ROOT / "results" / directory
     summary = read_json(root / "draft_cost.json")
     assert set(summary["stats"]) | set(summary["failures"]) == {"target", *summary["config"]["drafts"]}
     shared_examples = None
@@ -83,7 +83,7 @@ def audit_cost():
         failure["error_lines"] = [line.strip() for line in lines
                                   if any(key in line for key in ("Error:", "Exception:", "HTTPError"))][-12:]
         failure["log_sha256"] = file_hash(path)
-    write_json(DESTINATION / "draft-cost.json", dict(summary, runtimes=runtimes))
+    write_json(DESTINATION / f"{stem}.json", dict(summary, runtimes=runtimes))
 
 
 def audit_filter():
@@ -206,12 +206,13 @@ def audit_training(directory, stem):
     print(diagnostics)
 
 
-def audit_staleness():
-    directory = ROOT / "results/staleness-drift-1.5b"
+def audit_staleness(directory_name="staleness-drift-1.5b", stem="vllm-checkpoints"):
+    directory = ROOT / "results" / directory_name
     summary = read_json(directory / "summary.json")
     assert [row["step"] for row in summary["rows"]] == summary["steps"]
     inputs = None
     stats = {}
+    archive_hashes = {}
     for row in summary["rows"]:
         for mode in ("baseline", "specdec"):
             case = directory / f"step-{row['step']}" / mode
@@ -222,10 +223,15 @@ def audit_staleness():
             assert inputs == examples
             assert row[f"{mode}_tokens_per_sec"] == record["stats"]["tokens_per_sec"]
             assert row[f"{mode}_accuracy"] == record["stats"]["accuracy"]
+            if mode == "specdec":
+                assert row["acceptance_rate"] == record["stats"]["acceptance_rate"]
+                assert row["mean_acceptance_length"] == record["stats"]["mean_acceptance_length"]
+            archive = case / "outputs.json"
+            archive_hashes[str(archive.relative_to(ROOT))] = file_hash(archive)
             stats[record["stats"]["config"]] = record["stats"]
         assert math.isclose(row["speedup"], row["specdec_tokens_per_sec"] / row["baseline_tokens_per_sec"])
-    write_json(DESTINATION / "vllm-checkpoints.json", dict(summary, runs=stats))
-    shutil.copyfile(directory / "comparison.png", DESTINATION / "vllm-checkpoints.png")
+    write_json(DESTINATION / f"{stem}.json", dict(summary, runs=stats, archive_sha256=archive_hashes))
+    shutil.copyfile(directory / "comparison.png", DESTINATION / f"{stem}.png")
 
 
 def audit_acceptance():
@@ -254,11 +260,46 @@ def audit_acceptance():
     shutil.copyfile(directory / "acceptance.png", DESTINATION / "teacher-forced-acceptance.png")
 
 
+def audit_selfspec_check(exit_code):
+    directory = ROOT / "results/grpo-drift-selfspec"
+    check_path = directory / "check.json"
+    log = ROOT / ".cache/gpu-validation/grpo-drift-selfspec-check.log"
+    config = read_json(ROOT / "config/selfspec_check_drift.json")
+    errors = [line.strip() for line in log.read_text(errors="replace").splitlines()
+              if re.search(r"(?:Error|Exception):", line)]
+    payload = {"config": config, "exit_code": exit_code, "error_lines": errors[-12:],
+               "stdout_sha256": file_hash(log), "greedy_mismatches": None}
+    if check_path.is_file():
+        check = read_json(check_path)
+        assert check["config"] == dict(config, temperature=0.0, n_prompts=len(check["comparisons"]))
+        mismatches = sum(row["baseline"] != row["specdec"] for row in check["comparisons"])
+        assert mismatches == check["n_different"]
+        assert (exit_code == 0) == (mismatches == 0)
+        payload.update(status="matched" if not mismatches else "mismatch", greedy_mismatches=mismatches,
+                       greedy_prompts=len(check["comparisons"]), report_sha256=file_hash(check_path))
+    else:
+        assert exit_code != 0
+        payload["status"] = "blocked during generation"
+    path = directory / "sampled.json"
+    if path.is_file():
+        assert payload["status"] == "matched"
+        record = validate_archive(read_json(path), config)
+        payload["sampled_metrics"] = record["stats"]
+        rows = read_json(DESTINATION / "teacher-forced-acceptance.json")["records"]
+        payload["teacher_forced_rtn4_expected_acceptance"] = {
+            row["variant"]: row["alpha"] for row in rows if row["step"] == 400
+            and row["variant"] in ("rtn4_live_lora", "rtn4_no_lora")
+        }
+    write_json(DESTINATION / "selfspec-compatibility.json", payload)
+    print(payload["status"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("drift-3b", "cost", "filter", "pilot", "train",
-                                         "drift-1.5b", "staleness", "acceptance"))
+    parser.add_argument("phase", choices=("drift-3b", "cost", "cost-adapted", "filter", "pilot", "train",
+                                         "drift-1.5b", "staleness", "staleness-seed", "acceptance", "selfspec-check"))
     parser.add_argument("--rate", choices=("5e-5", "1e-4"), default="5e-5")
+    parser.add_argument("--exit-code", type=int)
     args = parser.parse_args()
     if args.phase.startswith("drift-"):
         audit_drift(ROOT / "results" / args.phase.replace("drift-", "policy-drift-"), args.phase)
@@ -266,6 +307,14 @@ def main():
         audit_training(ROOT / f"results/grpo-drift-pilot-{args.rate}", f"pilot-{args.rate}")
     elif args.phase == "train":
         audit_training(ROOT / "results/grpo-drift-1.5b", "training")
+    elif args.phase == "cost-adapted":
+        audit_cost("grpo-drift-cost-adapted", "draft-cost-adapted")
+    elif args.phase == "staleness-seed":
+        audit_staleness("staleness-drift-seed1", "vllm-endpoints-seed1")
+    elif args.phase == "selfspec-check":
+        if args.exit_code is None:
+            parser.error("selfspec-check needs the measured --exit-code")
+        audit_selfspec_check(args.exit_code)
     else:
         {"cost": audit_cost, "filter": audit_filter, "staleness": audit_staleness,
          "acceptance": audit_acceptance}[args.phase]()

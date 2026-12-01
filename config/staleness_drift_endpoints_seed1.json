@@ -1,0 +1,22 @@
+{
+  "training_dir": "checkpoints/grpo-drift-1.5b",
+  "training_results_dir": "results/grpo-drift-1.5b",
+  "steps": [0, 400],
+  "draft_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "draft_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "num_speculative_tokens": 2,
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "max_tokens": 512,
+  "n_prompts": 100,
+  "seed": 1,
+  "batch_size": 1,
+  "gpu_memory_utilization": 0.55,
+  "max_model_len": 2048,
+  "max_num_batched_tokens": 2048,
+  "warmup_tokens": 64,
+  "merged_dir": "models/grpo-drift-1.5b-merged-seed1",
+  "min_free_disk_gib": 40,
+  "model_space_gib": 5,
+  "output_dir": "results/staleness-drift-seed1"
+}
