@@ -168,3 +168,6 @@ an unexpected shutdown. We archived its logs and used the same preparation
 procedure at checkpoint 150. The first replayed rollout step matched its
 previous reward, KL, token count, and mean completion length. Later sampled
 rollouts can differ between attempts.
+
+The next requested pause stopped immediately after checkpoint 350 was saved.
+The final segment used the same resume preparation, from checkpoint 350.

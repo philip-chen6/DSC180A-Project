@@ -175,9 +175,16 @@ def audit_training(directory, stem):
         interrupted["first_replayed_rollout_kl"] = traces[step]["kl"]
         interrupted["previous_rollout_kl"] = next(
             row["kl"] for row in prior["metrics"] if row["step"] == step + 1 and "kl" in row)
+    paused_path = directory / "paused-at-350/resume.json"
+    paused = read_json(paused_path) if paused_path.is_file() else None
+    if paused is not None:
+        step = paused["resume_from_step"]
+        assert paused["last_logged_step"] == step
+        assert policy_hashes[str(step)] == paused["checkpoint_policy_sha256"]
     write_json(DESTINATION / f"{stem}.json",
                dict(out, diagnostics=diagnostics, metrics=traces,
                     step_times=times, resume_replay=resume, unexpected_interruption_resume=interrupted,
+                    scheduled_pause_resume=paused,
                     checkpoint_policy_sha256=policy_hashes, frozen_reference_sha256=reference_hashes,
                     provenance=read_json(directory / "provenance.json")))
     shutil.copyfile(directory / "reward.png", DESTINATION / f"{stem}-reward.png")
