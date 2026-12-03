@@ -48,7 +48,7 @@ config/             one JSON per experiment
 scripts/            GPU env activation, drift measurement, audits, exports
 tests/              CPU tests (mocked vLLM; no GPU needed)
 benchmarks/         committed results: JSON, figures, per-study READMEs
-docs/LAB_NOTES.md   full run-by-run history of the GPU validation
+data/               screened GSM8K training subset used by the 1.5B run
 ```
 
 ## Setup
@@ -77,9 +77,29 @@ python run.py check              # greedy outputs must match: 0/3 differ
 ```
 
 `scripts/activate-gpu.sh` sets up the venv-local CUDA compiler and WSL
-driver paths; it does not change system CUDA. See
-[`docs/LAB_NOTES.md`](docs/LAB_NOTES.md#tested-gpu-setup) for the full
-environment and the install problems it fixes.
+driver paths; it does not change system CUDA. Full environment details are in
+`requirements-gpu-lock.txt` and `benchmarks/rtx5070-grpo-drift/environment.json`.
+
+## Data and models
+
+- **GSM8K** is downloaded automatically from the Hugging Face Hub
+  (`openai/gsm8k`, config `main`) the first time a generation, evaluation, or
+  training target runs, and is cached in the standard Hugging Face cache
+  (`~/.cache/huggingface`, or `$HF_HOME` if set). No manual download or
+  account is needed. Test questions are sampled with a fixed seed set in each
+  config.
+- **Screened training subset:** `data/gsm8k_train_mixed.json` (committed)
+  lists the 1,152 training questions used by the 1.5B GRPO run. Regenerate it
+  with `python scripts/filter-gsm8k-mixed.py --config config/filter_gsm8k_mixed.json`.
+- **Models** (`Qwen/Qwen2.5-3B-Instruct`, `Qwen2.5-1.5B-Instruct`,
+  `Qwen2.5-0.5B-Instruct`) download from the Hub on first use into the same
+  cache. The GRPO and drift configs pin exact model revisions; the inference
+  benchmarks record the revisions they used in their committed summaries.
+- **Outputs:** run results, completion archives, LoRA checkpoints, and merged
+  models are written to `results/`, `checkpoints/`, `models/`, and `.cache/`
+  (all git-ignored). Merged checkpoints take several GB each, so leave plenty
+  of disk space for the GRPO studies. Compact results are committed under
+  `benchmarks/`.
 
 ## Reproducing the results
 
