@@ -4,19 +4,19 @@ The RTX 5070 benchmarks compare Qwen2.5 policies on held-out GSM8K prompts.
 Throughput is generated output tokens divided by measured generation time.
 Every speedup uses the corresponding baseline for its own profile.
 
-| Measured comparison | Baseline tok/s | Speculative tok/s | Speedup | Source JSON |
-| --- | ---: | ---: | ---: | --- |
-| 1.5B greedy | 65.80 | 73.45 | 1.116× | [GPU inference summary](benchmarks/rtx5070-gsm8k/summary.json) |
-| 1.5B sampled, original profile | 69.43 | 56.51 | 0.814× | [GPU inference summary](benchmarks/rtx5070-gsm8k/summary.json) |
-| 3B greedy | 39.71 | 63.21 | 1.592× | [GPU inference summary](benchmarks/rtx5070-gsm8k/summary.json) |
-| 3B optimized sampling, two draft tokens | 81.60 | 118.87 | 1.457× | [GPU inference summary](benchmarks/rtx5070-gsm8k/summary.json) |
-| Warmed 3B sweep, concurrency one, two draft tokens | 85.14 | 124.76 | 1.465× | [Batch sweep](benchmarks/rtx5070-batch-sweep/summary.json) |
-| Warmed 3B sweep, concurrency 32, two draft tokens | 1908.57 | 2121.33 | 1.111× | [Batch sweep](benchmarks/rtx5070-batch-sweep/summary.json) |
-| Warmed 3B sampling, concurrency one, three seeds | 88.54 ± 3.29 | 133.14 ± 7.33 | 1.503× ± 0.049× | [Seed audit](benchmarks/rtx5070-grpo-drift/sampled-seeds.json) |
-| 3B LoRA checkpoint zero, fixed draft | 84.65 | 125.35 | 1.481× | [3B checkpoint results](benchmarks/rtx5070-grpo/checkpoint-summary.json) |
-| 3B LoRA checkpoint 100, fixed draft | 84.67 | 128.90 | 1.522× | [3B checkpoint results](benchmarks/rtx5070-grpo/checkpoint-summary.json) |
-| 1.5B LoRA checkpoint zero, fixed draft | 163.10 | 143.60 | 0.880× | [1.5B vLLM checkpoint audit](benchmarks/rtx5070-grpo-drift/vllm-checkpoints.json) |
-| 1.5B LoRA checkpoint 400, fixed draft | 163.56 | 154.42 | 0.944× | [1.5B vLLM checkpoint audit](benchmarks/rtx5070-grpo-drift/vllm-checkpoints.json) |
+| Measured comparison                                | Baseline tok/s | Speculative tok/s |         Speedup | Source JSON                                                                       |
+| -------------------------------------------------- | -------------: | ----------------: | --------------: | --------------------------------------------------------------------------------- |
+| 1.5B greedy                                        |          65.80 |             73.45 |          1.116× | [GPU inference summary](benchmarks/rtx5070-gsm8k/summary.json)                    |
+| 1.5B sampled, original profile                     |          69.43 |             56.51 |          0.814× | [GPU inference summary](benchmarks/rtx5070-gsm8k/summary.json)                    |
+| 3B greedy                                          |          39.71 |             63.21 |          1.592× | [GPU inference summary](benchmarks/rtx5070-gsm8k/summary.json)                    |
+| 3B optimized sampling, two draft tokens            |          81.60 |            118.87 |          1.457× | [GPU inference summary](benchmarks/rtx5070-gsm8k/summary.json)                    |
+| Warmed 3B sweep, concurrency one, two draft tokens |          85.14 |            124.76 |          1.465× | [Batch sweep](benchmarks/rtx5070-batch-sweep/summary.json)                        |
+| Warmed 3B sweep, concurrency 32, two draft tokens  |        1908.57 |           2121.33 |          1.111× | [Batch sweep](benchmarks/rtx5070-batch-sweep/summary.json)                        |
+| Warmed 3B sampling, concurrency one, three seeds   |   88.54 ± 3.29 |     133.14 ± 7.33 | 1.503× ± 0.049× | [Seed audit](benchmarks/rtx5070-grpo-drift/sampled-seeds.json)                    |
+| 3B LoRA checkpoint zero, fixed draft               |          84.65 |            125.35 |          1.481× | [3B checkpoint results](benchmarks/rtx5070-grpo/checkpoint-summary.json)          |
+| 3B LoRA checkpoint 100, fixed draft                |          84.67 |            128.90 |          1.522× | [3B checkpoint results](benchmarks/rtx5070-grpo/checkpoint-summary.json)          |
+| 1.5B LoRA checkpoint zero, fixed draft             |         163.10 |            143.60 |          0.880× | [1.5B vLLM checkpoint audit](benchmarks/rtx5070-grpo-drift/vllm-checkpoints.json) |
+| 1.5B LoRA checkpoint 400, fixed draft              |         163.56 |            154.42 |          0.944× | [1.5B vLLM checkpoint audit](benchmarks/rtx5070-grpo-drift/vllm-checkpoints.json) |
 
 Use the warmed sweep's own controls when comparing concurrency. Historical
 profiles changed model size, proposal sampling, execution mode, warmup, or
@@ -51,14 +51,15 @@ other engine settings. They do not form one controlled ablation.
 
 ## Claims we cannot make
 
-- The single-seed accuracy differences establish an accuracy gain or loss. The speculative rejection sampler targets the same distribution, and a finite sample of answers can yield different scores.
-- The decoding ratios are end-to-end RL training speedups. The benchmark measures generation on saved policies, and training used ordinary rollout generation.
-- Standalone timing isolates the exact incremental cost of a draft inside a speculative engine. It includes prefill and each model uses its own engine.
-- Stability over the short 3B run establishes stability after much larger policy shifts.
-- vLLM applies the target LoRA adapter in the AWQ draft. The startup failure prevented checking greedy agreement or sampled acceptance.
+- The single-seed accuracy differences do not establish an accuracy gain or loss. The speculative rejection sampler targets the same distribution, and a finite sample of answers can yield different scores.
+- The decoding ratios are not end-to-end RL training speedups. The benchmark measures generation on saved policies, and training used ordinary rollout generation.
+- Standalone timing does not isolate the exact incremental cost of a draft inside a speculative engine. It includes prefill, and each model uses its own engine.
+- Stability over these short LoRA runs on GSM8K does not establish stability after much larger policy shifts.
+- We have not verified that vLLM applies the target LoRA adapter in the AWQ draft. The startup failure prevented checking greedy agreement or sampled acceptance.
 
-## Next experiments
+## Next experiments (Quarter 2)
 
-- Use the warmed 3B, two-token profile as the inference control for grouped GRPO rollouts. Measure rollout wall time and overall training time at the concurrency the trainer actually uses.
-- Profile draft, verification, and scheduling time inside the engine to explain the gap between standalone cost predictions and measured speculative throughput.
-- Resolve the AWQ runtime precision mismatch and verify draft adapter routing directly. Then compare the live and frozen quantized drafts under larger policy shifts.
+- Use a model with a released DFlash block-diffusion drafter (Qwen3.5-4B, or 9B / Gemma 4 12B if memory allows) and a harder math benchmark with longer responses.
+- Measure how a frozen DFlash drafter's acceptance changes across GRPO checkpoints, alongside measured policy drift.
+- If acceptance falls, compare drafter co-training strategies that fit on one consumer GPU: periodic refresh, refresh triggered by an acceptance drop, and online co-training.
+- Measure real rollout time per GRPO step, including speculating only in the long tail.
