@@ -2,7 +2,8 @@
 
 We used AI tools heavily in this project, for code, for running experiments,
 and for writing. This file states what they did, what we did, and how we
-checked the results.
+checked the results. The per-study READMEs under `benchmarks/` record each GPU
+run, its commands, and its audit.
 
 ## What the authors did
 
