@@ -25,7 +25,7 @@ At this scale, draft cost, engine overhead, and batch size limited the speedup
 more than staleness did. Every number traces to a committed JSON:
 
 - [`RESULTS_SUMMARY.md`](RESULTS_SUMMARY.md): headline numbers with links to their sources
-- [`benchmarks/rtx5070-gsm8k/`](benchmarks/rtx5070-gsm8k/): inference benchmark and draft-length sweep
+- [`benchmarks/rtx5070-gsm8k/`](benchmarks/rtx5070-gsm8k/): inference benchmark and draft-length sweep ([sampling comparison](benchmarks/rtx5070-gsm8k/sampling-comparison-200.png), [draft-length sweep](benchmarks/rtx5070-gsm8k/draft-length-sweep-20.png))
 - [`benchmarks/rtx5070-batch-sweep/`](benchmarks/rtx5070-batch-sweep/): concurrency sweep
 - [`benchmarks/rtx5070-grpo/`](benchmarks/rtx5070-grpo/README.md): 3B GRPO run and checkpoint benchmarks
 - [`benchmarks/rtx5070-grpo-drift/`](benchmarks/rtx5070-grpo-drift/README.md): 1.5B drift study, draft comparison, 3-seed audit
@@ -41,7 +41,7 @@ src/
   check.py          greedy output comparison (baseline vs speculative)
   metrics.py        result schema and plots
   sweep.py          concurrency sweep
-  train_grpo.py     GRPO + LoRA training (TRL)
+  train_grpo.py     GRPO + LoRA training (TRL), checkpoints and audit metadata
   staleness.py      fixed-draft benchmark of saved checkpoints
   selfspec.py       draft-cost and teacher-forced acceptance study
 config/             one JSON per experiment
@@ -130,10 +130,25 @@ recomputes its numbers from raw outputs. Raw completion archives and model
 checkpoints are large and stay local (ignored under `results/`, `.cache/`,
 `models/`).
 
-All targets: `baseline`, `specdec`, `baseline_sample`, `specdec_sample`,
-`eval`, `eval_sample`, `check`, `plot`, `test`, `sweep`, `train_grpo`,
-`staleness`, `train`, `draftcost`, `acceptance`. Most take `--config <path>`
-and `--outputs <path>`.
+| Target       | What it does                                                         | Default config                        |
+| ------------ | -------------------------------------------------------------------- | ------------------------------------- |
+| `test`       | CPU test suite                                                       | —                                     |
+| `eval`       | generate on held-out GSM8K and score it; speculative if `draft_model` is set | `config/baseline.json`         |
+| `check`      | greedy baseline vs speculative outputs must match exactly            | `config/specdec.json`                 |
+| `plot`       | throughput/acceptance chart from `results/results.json`             | —                                     |
+| `sweep`      | concurrency × draft-length sweep                                     | `config/sweep.json`                   |
+| `train_grpo` | GRPO + LoRA training with checkpoints                                | `config/grpo.json`                    |
+| `staleness`  | fixed-draft vLLM benchmark of each saved checkpoint                  | `config/staleness.json`               |
+| `acceptance` | teacher-forced acceptance of draft candidates per checkpoint         | `config/selfspec_acceptance_drift.json` |
+| `draftcost`  | standalone per-token cost of each draft candidate                    | `config/selfspec_cost_adapted.json`   |
+
+Pass `--config <path>` to override the default; `eval` and `check` also take
+`--outputs <path>` to save every completion.
+
+**Code provenance.** Each experiment records SHA-256 hashes of the source
+files it ran with. The hashes in the committed `benchmarks/` JSON match commit
+`bd412bd`, before the repository was simplified. To re-run an audit or resume
+an archived experiment, check out that commit.
 
 ## Known limitations
 
