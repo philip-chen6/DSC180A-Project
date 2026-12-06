@@ -2,8 +2,7 @@
 
 We used AI tools heavily in this project, for code, for running experiments,
 and for writing. This file states what they did, what we did, and how we
-checked the results. A detailed log of the GPU work is in
-[`docs/AI_USE_LOG.md`](docs/AI_USE_LOG.md).
+checked the results.
 
 ## What the authors did
 
