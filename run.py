@@ -1,4 +1,4 @@
-"""Dispatch capstone targets using JSON configs and src functions."""
+"""Command-line entry point: one target per experiment, each driven by a JSON config."""
 
 import argparse
 import json
@@ -6,7 +6,6 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
 
 from src.check import check_correctness
 from src.data import format_prompt, load_gsm8k
@@ -17,70 +16,72 @@ from src.reward import reward
 
 
 ROOT = Path(__file__).resolve().parent
-TARGETS = ("baseline", "specdec", "baseline_sample", "specdec_sample",
-           "eval", "eval_sample", "plot", "test", "check",
-           "train", "acceptance", "draftcost", "sweep", "train_grpo", "staleness")
 
-# Self-speculation targets and their default configs. They manage their own
-# models (training, teacher-forced acceptance, or child vLLM timing runs).
-STUDY_CONFIGS = {
-    "train": "config/train_grpo.json",
-    "acceptance": "config/selfspec_acceptance.json",
-    "draftcost": "config/selfspec_cost.json",
+# Target -> default config. Every target except test and plot takes --config.
+DEFAULT_CONFIGS = {
+    "eval": "config/baseline.json",
+    "check": "config/specdec.json",
+    "sweep": "config/sweep.json",
+    "train_grpo": "config/grpo.json",
+    "staleness": "config/staleness.json",
+    "acceptance": "config/selfspec_acceptance_drift.json",
+    "draftcost": "config/selfspec_cost_adapted.json",
 }
+TARGETS = ("test", "plot", *DEFAULT_CONFIGS)
+# Targets that store their own archives and so reject --outputs.
+STUDIES = ("sweep", "train_grpo", "staleness", "acceptance", "draftcost")
 
 
-def _evaluate_sampled_pair(baseline_path: Path, specdec_path: Path,
-                           outputs_path: Path | None) -> int:
-    """Score matched sampled configs in separate, sequential GPU processes."""
-    configs = {}
-    for mode, path in (("baseline_sample", baseline_path), ("specdec_sample", specdec_path)):
-        configs[mode] = json.loads(path.read_text(encoding="utf-8"))
-    baseline = configs["baseline_sample"]
-    speculative = configs["specdec_sample"]
-    if "draft_model" in baseline or "draft_model" not in speculative:
-        raise ValueError("eval_sample requires a baseline config and a speculative config")
-    if baseline["temperature"] <= 0 or speculative["temperature"] <= 0:
-        raise ValueError("eval_sample requires positive sampling temperatures")
-    expected_baseline = {key: value for key, value in speculative.items()
-                         if key not in DRAFT_CONFIG_KEYS}
-    expected_baseline.setdefault("top_p", 1.0)
-    if dict(baseline, top_p=baseline.get("top_p", 1.0)) != expected_baseline:
-        raise ValueError("Sampled evaluation configs must match except for draft settings")
+def _evaluate(config: dict, outputs: Path | None) -> int:
+    """Generate on held-out GSM8K, with speculative decoding if draft_model is set."""
+    examples = load_gsm8k("test", config["n_prompts"], config["seed"])
+    from transformers import AutoTokenizer
 
-    records = {}
-    with TemporaryDirectory(prefix="specdec-sample-eval-") as directory:
-        for mode, path in (("baseline_sample", baseline_path), ("specdec_sample", specdec_path)):
-            archive = Path(directory) / f"{mode}.json"
-            print(f"Sampled evaluation: running {mode}", flush=True)
-            result = subprocess.run(
-                [sys.executable, str(ROOT / "run.py"), "eval", "--config", str(path),
-                 "--outputs", str(archive)], cwd=ROOT,
-            )
-            if result.returncode:
-                print(f"{mode} evaluation failed; sampled evaluation aborted.", file=sys.stderr)
-                return result.returncode
-            record = json.loads(archive.read_text(encoding="utf-8"))
-            if record["stats"]["config"] != mode or record["stats"]["accuracy"] is None:
-                raise RuntimeError(f"{mode} did not return a labeled accuracy record")
-            records[mode] = record
-    if outputs_path is not None:
-        outputs_path.parent.mkdir(parents=True, exist_ok=True)
-        outputs_path.write_text(json.dumps({"runs": records}, indent=2), encoding="utf-8")
-    print("Sampled accuracy comparison (finite samples may differ):")
-    print(json.dumps({mode: record["stats"]["accuracy"] for mode, record in records.items()}, indent=2))
+    tokenizer = AutoTokenizer.from_pretrained(config["target_model"])
+    prompts = [format_prompt(example["question"], tokenizer) for example in examples]
+    completions, stats = run_generation(prompts, config)
+    stats["accuracy"] = sum(
+        reward(completion, example["answer"])
+        for completion, example in zip(completions, examples, strict=True)
+    ) / len(examples)
+
+    if outputs is not None:
+        outputs.parent.mkdir(parents=True, exist_ok=True)
+        outputs.write_text(json.dumps({
+            "config": config, "stats": stats,
+            "runtime": {"VLLM_BATCH_INVARIANT": os.environ.get("VLLM_BATCH_INVARIANT", "0")},
+            "examples": [dict(example, completion=completion)
+                         for example, completion in zip(examples, completions, strict=True)],
+        }, indent=2), encoding="utf-8")
+    save_results(stats, str(ROOT / config["results_path"]))
+    print(json.dumps(stats, indent=2))
     return 0
+
+
+def _check(config: dict, outputs: Path | None) -> int:
+    """Compare greedy baseline and speculative outputs; exit 1 on any difference."""
+    prompts = json.loads((ROOT / "config/check.json").read_text(encoding="utf-8"))["prompts"]
+    # Exact greedy checks need consistent arithmetic across decode shapes.
+    previous = os.environ.get("VLLM_BATCH_INVARIANT")
+    os.environ["VLLM_BATCH_INVARIANT"] = "1"
+    print("Greedy correctness check: VLLM_BATCH_INVARIANT=1", flush=True)
+    try:
+        return int(check_correctness(prompts, config, report_path=str(outputs) if outputs else None) > 0)
+    finally:
+        if previous is None:
+            os.environ.pop("VLLM_BATCH_INVARIANT", None)
+        else:
+            os.environ["VLLM_BATCH_INVARIANT"] = previous
 
 
 def _measure_draft_cost(config: dict) -> int:
     """Time the target and each candidate draft as standalone vLLM models.
 
-    Each model runs the ``baseline`` target in its own child process (so GPU
-    memory is released between runs) on the same prompts and settings. The
-    draft cost ratio c is target tokens/sec divided by draft tokens/sec, i.e.
-    draft time per token relative to the target. Drafts marked ``use_lora``
-    also serve ``lora_adapter``, as in the proposed self-speculative draft; the
-    target always serves it when set, matching the policy being accelerated.
+    Each model runs ``eval`` in its own child process (so GPU memory is
+    released between runs) on the same prompts and settings. The draft cost
+    ratio c is target tokens/sec divided by draft tokens/sec, i.e. draft time
+    per token relative to the target. Drafts marked ``use_lora`` also serve
+    ``lora_adapter``; the target always serves it when set.
     """
     adapter = config.get("lora_adapter")
     base = {key: value for key, value in config["target"].items() if key != "lora_adapter"}
@@ -119,7 +120,7 @@ def _measure_draft_cost(config: dict) -> int:
             print(f"Draft cost: timing {name} ({run_config['target_model']}), see {log}", flush=True)
             with log.open("w", encoding="utf-8") as stream:
                 result = subprocess.run(
-                    [sys.executable, str(ROOT / "run.py"), "baseline", "--config", str(config_path),
+                    [sys.executable, str(ROOT / "run.py"), "eval", "--config", str(config_path),
                      "--outputs", str(archive)], cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT,
                 )
             if result.returncode:
@@ -141,136 +142,56 @@ def _measure_draft_cost(config: dict) -> int:
     return 0
 
 
-def _run_study(target: str, config_path: Path) -> int:
-    """Dispatch the training, acceptance, and draft-cost targets."""
-    config = json.loads(config_path.read_text(encoding="utf-8"))
-    if target == "train":
-        from src.train_grpo import train_grpo
-
-        train_grpo(dict(config, output_dir=str(ROOT / config["output_dir"])))
-        return 0
+def _run_study(target: str, config: dict) -> int:
+    if target == "sweep":
+        from src.sweep import run_sweep
+        return run_sweep(config, ROOT)
+    if target == "train_grpo":
+        from src.train_grpo import run_training
+        return run_training(config, ROOT)
+    if target == "staleness":
+        from src.staleness import run_staleness
+        return run_staleness(config, ROOT)
     if target == "acceptance":
         from src.selfspec import run_acceptance_study
-
         run_acceptance_study(config, root=ROOT)
         return 0
     return _measure_draft_cost(config)
 
 
-# Load the selected config and call the corresponding library functions.
 def main(argv: list[str] | None = None) -> int:
-    """Run one benchmark, evaluation, plotting, or validation target."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", nargs="?", choices=TARGETS)
     parser.add_argument("--config", type=Path, help="JSON config, relative to the repo root")
-    parser.add_argument("--outputs", type=Path, help="Save exact completions and run settings as JSON")
-    parser.add_argument("--baseline-config", type=Path, help="Baseline config for eval_sample")
-    parser.add_argument("--specdec-config", type=Path, help="Speculative config for eval_sample")
+    parser.add_argument("--outputs", type=Path, help="eval/check: save completions and settings as JSON")
     args = parser.parse_args(argv)
-    if args.target is None:
+    target = args.target
+    if target is None:
         parser.print_help()
         return 0
-    target = args.target
-    if target == "eval_sample" and args.config:
-        parser.error("eval_sample uses --baseline-config and --specdec-config")
-    if target != "eval_sample" and (args.baseline_config or args.specdec_config):
-        parser.error("--baseline-config and --specdec-config apply only to eval_sample")
-    if args.config and target in ("plot", "test"):
-        parser.error("--config applies to generation, eval, and check")
-    if args.outputs and target in ("plot", "test", *STUDY_CONFIGS):
-        parser.error("--outputs applies to generation, eval, and check")
-    if target == "test":
-        return subprocess.run(
-            [sys.executable, "-m", "pytest"], cwd=ROOT
-        ).returncode
+    if args.config and target not in DEFAULT_CONFIGS:
+        parser.error(f"{target} takes no --config")
+    if args.outputs and target not in ("eval", "check"):
+        parser.error("--outputs applies only to eval and check")
 
+    if target == "test":
+        return subprocess.run([sys.executable, "-m", "pytest"], cwd=ROOT).returncode
     try:
-        if target in ("sweep", "train_grpo", "staleness"):
-            if args.outputs:
-                parser.error(f"{target} stores archives under its configured output directories")
-            if target == "sweep":
-                from src.sweep import run_sweep as operation
-            elif target == "train_grpo":
-                from src.train_grpo import run_training as operation
-            else:
-                from src.staleness import run_staleness as operation
-            default_config = "grpo" if target == "train_grpo" else target
-            config_path = ROOT / (args.config or Path(f"config/{default_config}.json"))
-            return operation(json.loads(config_path.read_text(encoding="utf-8")), ROOT)
-        if target == "eval_sample":
-            return _evaluate_sampled_pair(
-                ROOT / (args.baseline_config or Path("config/baseline_sample.json")),
-                ROOT / (args.specdec_config or Path("config/specdec_sample.json")),
-                ROOT / args.outputs if args.outputs else None,
-            )
         if target == "plot":
             results_path = ROOT / "results/results.json"
             if not results_path.exists():
-                raise RuntimeError("No results/results.json found. Run a benchmark that writes it before plotting.")
-            print(f"Plot input: {results_path}")
-            plot_comparison(
-                str(results_path),
-                str(ROOT / "results/comparison.png"),
-            )
+                raise RuntimeError("No results/results.json found. Run eval before plotting.")
+            plot_comparison(str(results_path), str(ROOT / "results/comparison.png"))
             return 0
 
-        if target in STUDY_CONFIGS:
-            return _run_study(target, ROOT / (args.config or Path(STUDY_CONFIGS[target])))
-
-        config_name = {"check": "specdec", "eval": "baseline"}.get(target, target)
-        config_path = ROOT / args.config if args.config else ROOT / "config" / f"{config_name}.json"
-        with config_path.open() as file:
-            config = json.load(file)
-        if target in ("baseline", "baseline_sample") and "draft_model" in config:
-            raise ValueError("baseline requires a config without draft_model")
-        if target in ("specdec", "specdec_sample") and "draft_model" not in config:
-            raise ValueError("specdec requires a config with draft_model")
-        if target in ("baseline_sample", "specdec_sample") and config["temperature"] <= 0:
-            raise ValueError(f"{target} requires a positive sampling temperature")
-
-        if target == "check":
-            with (ROOT / "config/check.json").open() as file:
-                prompts = json.load(file)["prompts"]
-            report_path = str(ROOT / args.outputs) if args.outputs else None
-            # Exact greedy checks need consistent arithmetic across decode shapes.
-            previous = os.environ.get("VLLM_BATCH_INVARIANT")
-            os.environ["VLLM_BATCH_INVARIANT"] = "1"
-            print("Greedy correctness check: VLLM_BATCH_INVARIANT=1", flush=True)
-            try:
-                return int(check_correctness(prompts, config, report_path=report_path) > 0)
-            finally:
-                if previous is None:
-                    os.environ.pop("VLLM_BATCH_INVARIANT", None)
-                else:
-                    os.environ["VLLM_BATCH_INVARIANT"] = previous
-
-        examples = load_gsm8k("test", config["n_prompts"], config["seed"])
-
-        # Load the tokenizer only after data loading is implemented.
-        from transformers import AutoTokenizer
-
-        tokenizer = AutoTokenizer.from_pretrained(config["target_model"])
-        prompts = [format_prompt(example["question"], tokenizer) for example in examples]
-        completions, stats = run_generation(prompts, config)
-
+        config_path = ROOT / (args.config or DEFAULT_CONFIGS[target])
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        outputs = ROOT / args.outputs if args.outputs else None
         if target == "eval":
-            stats["accuracy"] = sum(
-                reward(completion, example["answer"])
-                for completion, example in zip(completions, examples, strict=True)
-            ) / len(examples)
-
-        if args.outputs:
-            output_path = ROOT / args.outputs
-            output_path.parent.mkdir(parents=True, exist_ok=True)
-            output_path.write_text(json.dumps({
-                "config": config, "stats": stats,
-                "runtime": {"VLLM_BATCH_INVARIANT": os.environ.get("VLLM_BATCH_INVARIANT", "0")},
-                "examples": [dict(example, completion=completion)
-                             for example, completion in zip(examples, completions, strict=True)],
-            }, indent=2), encoding="utf-8")
-        save_results(stats, str(ROOT / config["results_path"]))
-        print(json.dumps(stats, indent=2))
-        return 0
+            return _evaluate(config, outputs)
+        if target == "check":
+            return _check(config, outputs)
+        return _run_study(target, config)
     except (NotImplementedError, RuntimeError) as error:
         print(f"{type(error).__name__}: {error}", file=sys.stderr)
         return 1
@@ -278,3 +199,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
