@@ -109,7 +109,7 @@ PyTorch 2.13.0+cu130, vLLM 0.32.0, Transformers 5.19.0, TRL 1.17.1, and
 PEFT 0.21.2. Use the root README's tested install and locked requirements.
 
 ```bash
-source /home/philip/venvs/dsc180a-gpu/bin/activate
+source ~/venvs/dsc180a-gpu/bin/activate
 source scripts/activate-gpu.sh
 python run.py test
 python run.py sweep
