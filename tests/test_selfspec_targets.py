@@ -1,4 +1,4 @@
-"""CPU tests for LoRA generation options and the acceptance/draftcost targets."""
+"""CPU tests for GRPO reward wiring, LoRA generation options, and new run.py targets."""
 
 import json
 import sys
@@ -8,11 +8,21 @@ from unittest.mock import Mock
 import pytest
 
 import run
-from src import generate
+from src import generate, train_grpo
+
+
+def test_grpo_reward_function_scores_plain_and_conversational_completions():
+    completions = ["work... #### 42", [{"role": "assistant", "content": "#### 8"}], "no answer"]
+    assert train_grpo.gsm8k_correctness(completions, answer=["42", "7", "3"],
+                                        prompts=["a", "b", "c"]) == [1.0, 0.0, 0.0]
+    with pytest.raises(ValueError):
+        train_grpo.gsm8k_correctness(["#### 1"], answer=[])
+    with pytest.raises(TypeError):
+        train_grpo.gsm8k_correctness([42], answer=["42"])
 
 
 def test_draft_quantization_is_a_draft_setting():
-    # Baseline configs are derived by removing these keys (check, draftcost).
+    # Baseline configs are derived by removing these keys (check, eval_sample).
     assert "draft_quantization" in generate.DRAFT_CONFIG_KEYS
     assert "lora_adapter" not in generate.DRAFT_CONFIG_KEYS
 
@@ -43,16 +53,25 @@ def test_generation_serves_lora_policy_and_quantized_draft(tmp_path, monkeypatch
         generate.run_generation(["p"], dict(config, lora_adapter=str(tmp_path / "missing")))
 
 
-def test_acceptance_dispatches_with_default_config(tmp_path, monkeypatch):
-    path = tmp_path / run.DEFAULT_CONFIGS["acceptance"]
+@pytest.mark.parametrize("target,module_name,function", [
+    ("train", "src.train_grpo", "train_grpo"),
+    ("acceptance", "src.selfspec", "run_acceptance_study"),
+])
+def test_study_targets_dispatch_with_default_configs(tmp_path, monkeypatch, target, module_name, function):
+    config = {"output_dir": "checkpoints/grpo", "marker": target}
+    path = tmp_path / run.STUDY_CONFIGS[target]
     path.parent.mkdir(parents=True)
-    path.write_text(json.dumps({"marker": "acceptance"}))
+    path.write_text(json.dumps(config))
     monkeypatch.setattr(run, "ROOT", tmp_path)
     called = Mock()
-    monkeypatch.setitem(sys.modules, "src.selfspec", SimpleNamespace(run_acceptance_study=called))
-    assert run.main(["acceptance"]) == 0
-    assert called.call_args.args[0] == {"marker": "acceptance"}
-    assert called.call_args.kwargs == {"root": tmp_path}
+    monkeypatch.setitem(sys.modules, module_name, SimpleNamespace(**{function: called}))
+    assert run.main([target]) == 0
+    received = called.call_args.args[0]
+    assert received["marker"] == target
+    if target == "train":
+        assert received["output_dir"] == str(tmp_path / "checkpoints/grpo")
+    else:
+        assert called.call_args.kwargs == {"root": tmp_path}
 
 
 def test_study_targets_reject_outputs():
@@ -76,7 +95,7 @@ def test_draftcost_times_each_model_and_writes_cost_ratios(tmp_path, monkeypatch
     def fake_child(command, cwd, **kwargs):
         child = json.loads(open(command[command.index("--config") + 1]).read())
         seen.append(child)
-        assert command[2] == "eval"
+        assert command[2] == "baseline"
         stats = {"tokens_per_sec": speeds[child["target_model"]]}
         with open(command[command.index("--outputs") + 1], "w") as file:
             json.dump({"stats": stats}, file)
@@ -101,14 +120,18 @@ def test_draftcost_rejects_draft_settings_in_target(tmp_path, monkeypatch):
         run.main(["draftcost", "--config", "cost.json"])
 
 
-def test_drift_configs_are_consistent():
+def test_selfspec_configs_are_consistent():
     root = run.ROOT / "config"
-    acceptance = json.loads((root / "selfspec_acceptance_drift.json").read_text())
+    specdec = json.loads((root / "selfspec_sample.json").read_text())
+    baseline = json.loads((root / "selfspec_baseline_sample.json").read_text())
+    # eval_sample requires the pair to match except for draft settings.
+    assert baseline == {k: v for k, v in specdec.items() if k not in generate.DRAFT_CONFIG_KEYS}
+    acceptance = json.loads((root / "selfspec_acceptance.json").read_text())
     from src.selfspec import validate_variant
     for variant in acceptance["variants"]:
         validate_variant(variant, acceptance["target_model"])
-    train = json.loads((root / "train_grpo_drift.json").read_text())
-    generation_batch = train["per_device_train_batch_size"] * train["gradient_accumulation_steps"]
-    assert generation_batch % train["num_generations"] == 0
-    cost = json.loads((root / "selfspec_cost_adapted.json").read_text())
-    assert train["lora_r"] <= cost["target"]["max_lora_rank"]
+    train = json.loads((root / "train_grpo.json").read_text())
+    grpo = train["grpo"]
+    generation_batch = grpo["per_device_train_batch_size"] * grpo["gradient_accumulation_steps"]
+    assert generation_batch % grpo["num_generations"] == 0
+    assert train["lora"]["r"] <= specdec["max_lora_rank"]
