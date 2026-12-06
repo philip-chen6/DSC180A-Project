@@ -36,6 +36,17 @@ def test_eval_speculative_config(tmp_path, monkeypatch):
     assert json.loads((tmp_path / "custom.json").read_text()) == config
 
 
+@pytest.mark.parametrize("target,config", [("baseline", {"draft_model": "draft"}), ("specdec", {})])
+def test_reject_wrong_generation_mode(tmp_path, monkeypatch, target, config):
+    (tmp_path / "custom.json").write_text(json.dumps(config))
+    monkeypatch.setattr(run, "ROOT", tmp_path)
+    generation = Mock()
+    monkeypatch.setattr(run, "run_generation", generation)
+    with pytest.raises(ValueError, match="requires a config"):
+        run.main([target, "--config", "custom.json"])
+    generation.assert_not_called()
+
+
 def test_plot_requires_real_results(tmp_path, monkeypatch, capsys):
     (tmp_path / "results").mkdir()
     (tmp_path / "results/fake_data.json").write_text("[]")
